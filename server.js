@@ -11,8 +11,8 @@ const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.VITE_OP
 // son públicas: también las usa el navegador.
 // Proyecto "Peidagogos STEAM" en Supabase. La clave "publishable" es pública por diseño
 // (Supabase indica que se puede compartir); la seguridad la dan las reglas de la base de datos.
-const SUPABASE_URL = (process.env.SUPABASE_URL || "https://oalrwnautbpxfdznfisf.supabase.co").replace(/\/+$/, "");
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_hZDsYtfPd-2-ToMBZa8ybw_8k2we5Ln";
+const SUPABASE_URL = (process.env.SUPABASE_URL || "https://wouzvgymiuyqzvjrgcvo.supabase.co").replace(/\/+$/, "");
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_2pZjm0qBXMB4L-7zGqSt-w_7qIivRaV";
 
 // Solo estos modelos (los que ofrece la página). Evita que alguien pida uno caro.
 const MODELOS_PERMITIDOS = [

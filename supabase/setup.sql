@@ -16,8 +16,20 @@ drop policy if exists "cada docente ve su uso" on public.uso_diario;
 create policy "cada docente ve su uso" on public.uso_diario
   for select using (auth.uid() = user_id);
 
+-- Docentes con Plan Pro (lo llena el servidor cuando Mercado Pago confirma el pago).
+create table if not exists public.planes_pro (
+  user_id uuid primary key references auth.users on delete cascade,
+  vence_el timestamptz not null,
+  suscripcion_mp text,
+  actualizado timestamptz not null default now()
+);
+alter table public.planes_pro enable row level security;
+drop policy if exists "cada docente ve su plan" on public.planes_pro;
+create policy "cada docente ve su plan" on public.planes_pro
+  for select using (auth.uid() = user_id);
+
 -- Descuenta un cupo si queda. Límites:
---   por docente al día: 2 actividades y 6 sugerencias de palabras clave
+--   por docente al día: 2 actividades y 6 sugerencias (Plan Pro: 30 y 60)
 --   para toda la página al día: 300 actividades y 900 sugerencias
 create or replace function public.consumir_cupo(tipo text)
 returns json
@@ -32,14 +44,16 @@ declare
   lim_total int;
   usado int;
   total int;
+  es_pro boolean;
 begin
   if uid is null then
     return json_build_object('ok', false, 'motivo', 'sin_sesion');
   end if;
+  es_pro := exists (select 1 from planes_pro where user_id = uid and vence_el > now());
   if tipo = 'generar' then
-    lim_docente := 2;  lim_total := 300;
+    lim_docente := case when es_pro then 30 else 2 end;  lim_total := 600;
   elsif tipo = 'sugerir' then
-    lim_docente := 6;  lim_total := 900;
+    lim_docente := case when es_pro then 60 else 6 end;  lim_total := 1800;
   else
     return json_build_object('ok', false, 'motivo', 'tipo_invalido');
   end if;
@@ -49,7 +63,7 @@ begin
   select case when tipo = 'generar' then generaciones else sugerencias end
     into usado from uso_diario where user_id = uid and dia = hoy for update;
   if usado >= lim_docente then
-    return json_build_object('ok', false, 'motivo', 'limite_docente', 'limite', lim_docente);
+    return json_build_object('ok', false, 'motivo', 'limite_docente', 'limite', lim_docente, 'pro', es_pro);
   end if;
 
   select coalesce(sum(case when tipo = 'generar' then generaciones else sugerencias end), 0)
@@ -63,12 +77,9 @@ begin
          sugerencias  = sugerencias  + (case when tipo = 'sugerir' then 1 else 0 end)
    where user_id = uid and dia = hoy;
 
-  return json_build_object('ok', true, 'usado', usado + 1, 'limite', lim_docente);
+  return json_build_object('ok', true, 'usado', usado + 1, 'limite', lim_docente, 'pro', es_pro);
 end;
 $$;
-
--- (Sin función para devolver cupos: el docente podría llamarla a mano y saltarse el límite.)
-drop function if exists public.devolver_cupo(text);
 
 revoke all on function public.consumir_cupo(text) from public, anon;
 grant execute on function public.consumir_cupo(text) to authenticated;
