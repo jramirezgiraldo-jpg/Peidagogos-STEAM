@@ -8,9 +8,11 @@ const PORT = process.env.PORT || 10000;
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "";
 
 // Supabase (registro de docentes y cupos diarios). La URL y la clave "anon/publishable"
-// son públicas por diseño: también las usa el navegador. Se ponen en Render.
-const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "";
+// son públicas: también las usa el navegador.
+// Proyecto "Peidagogos STEAM" en Supabase. La clave "publishable" es pública por diseño
+// (Supabase indica que se puede compartir); la seguridad la dan las reglas de la base de datos.
+const SUPABASE_URL = (process.env.SUPABASE_URL || "https://oalrwnautbpxfdznfisf.supabase.co").replace(/\/+$/, "");
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_hZDsYtfPd-2-ToMBZa8ybw_8k2we5Ln";
 
 // Solo estos modelos (los que ofrece la página). Evita que alguien pida uno caro.
 const MODELOS_PERMITIDOS = [
@@ -123,8 +125,11 @@ async function llamarIA({ model, temperature, messages, max_tokens }) {
       const errObj = JSON.parse(errText);
       if (errObj?.error?.message) errText = errObj.error.message;
     } catch (_) {}
-    const err = new Error(errText);
-    err.status = response.status;
+    console.error("OpenRouter respondió", response.status, errText);
+    const err = new Error(response.status === 429
+      ? "La IA está muy ocupada en este momento. Intenta de nuevo en un minuto."
+      : "La IA no pudo crear la actividad en este momento. Intenta de nuevo más tarde.");
+    err.status = 502; // nunca 401: el navegador lo tomaría como sesión vencida
     throw err;
   }
   const data = await response.json();
