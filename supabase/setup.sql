@@ -17,7 +17,7 @@ create policy "cada docente ve su uso" on public.uso_diario
   for select using (auth.uid() = user_id);
 
 -- Descuenta un cupo si queda. Límites:
---   por docente al día: 5 actividades y 15 sugerencias de palabras clave
+--   por docente al día: 2 actividades y 6 sugerencias de palabras clave
 --   para toda la página al día: 300 actividades y 900 sugerencias
 create or replace function public.consumir_cupo(tipo text)
 returns json
@@ -37,9 +37,9 @@ begin
     return json_build_object('ok', false, 'motivo', 'sin_sesion');
   end if;
   if tipo = 'generar' then
-    lim_docente := 5;  lim_total := 300;
+    lim_docente := 2;  lim_total := 300;
   elsif tipo = 'sugerir' then
-    lim_docente := 15; lim_total := 900;
+    lim_docente := 6;  lim_total := 900;
   else
     return json_build_object('ok', false, 'motivo', 'tipo_invalido');
   end if;

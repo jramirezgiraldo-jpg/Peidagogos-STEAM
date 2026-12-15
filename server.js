@@ -52,7 +52,7 @@ app.get("/api/config", (req, res) => {
     defaultModel: MODELO_POR_DEFECTO,
     supabaseUrl: SUPABASE_URL,
     supabaseAnonKey: SUPABASE_ANON_KEY,
-    limites: { generar: 5, sugerir: 15 }
+    limites: { generar: 2, sugerir: 6 }
   });
 });
 
