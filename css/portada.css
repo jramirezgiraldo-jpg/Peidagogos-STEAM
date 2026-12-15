@@ -213,3 +213,26 @@ body.pei-sin-registro .pei-aviso-preparando { display: block; }
   .pei-pasos { grid-template-columns: 1fr; }
   .pei-usuario-correo { max-width: 110px; }
 }
+
+/* Entrar con Google / Microsoft */
+.pei-proveedores.hidden, #pei-correo-form.hidden, .pei-btn-proveedor.hidden { display: none; }
+.pei-btn-proveedor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid var(--slate-300);
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--slate-800);
+  cursor: pointer;
+  font-family: inherit;
+}
+.pei-btn-proveedor:hover { background: var(--slate-50); border-color: var(--slate-400); }
+.pei-pie-chico { font-size: 13px; margin-top: 8px; }
+.pei-nota-botones { font-size: 14px; color: var(--slate-500); max-width: 18em; line-height: 1.4; }

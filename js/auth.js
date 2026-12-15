@@ -25,8 +25,13 @@
       access_token: d.access_token,
       refresh_token: d.refresh_token,
       expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600),
-      user: d.user ? { id: d.user.id, email: d.user.email, nombre: (d.user.user_metadata || {}).nombre || "" } : (sesion && sesion.user)
+      user: d.user ? { id: d.user.id, email: d.user.email, nombre: nombreDe(d.user) } : (sesion && sesion.user)
     };
+  }
+
+  function nombreDe(u) {
+    const m = u.user_metadata || {};
+    return m.nombre || m.full_name || m.name || "";
   }
 
   async function pedir(ruta, cuerpo, token, metodo) {
@@ -87,11 +92,19 @@
   }
 
   function abrirModal(modo) {
+    if (modo === "inicio" && document.body.classList.contains("pei-solo-correo")) modo = "registro";
     const modal = $("pei-modal");
     modal.classList.remove("hidden");
     modal.dataset.modo = modo;
+    const inicio = modo === "inicio";
+    $("pei-proveedores").classList.toggle("hidden", !inicio);
+    $("pei-correo-form").classList.toggle("hidden", inicio);
+    if (inicio) {
+      $("pei-modal-titulo").textContent = "Entra a Peidagogos";
+      return;
+    }
     $("pei-modal-titulo").textContent =
-      modo === "registro" ? "Crea tu cuenta gratis" :
+      modo === "registro" ? "Crea tu cuenta con correo" :
       modo === "olvido" ? "Recupera tu contraseña" :
       modo === "nueva" ? "Escribe tu nueva contraseña" : "Entra a tu cuenta";
     $("pei-btn-enviar").textContent =
@@ -185,7 +198,27 @@
     return { tipo: h.get("type") };
   }
 
+  function entrarCon(proveedor) {
+    const destino = location.origin + location.pathname;
+    const extra = proveedor === "azure" ? "&scopes=email" : "";
+    location.href = `${cfg.supabaseUrl}/auth/v1/authorize?provider=${proveedor}&redirect_to=${encodeURIComponent(destino)}${extra}`;
+  }
+
+  // Muestra solo los botones que ya están activados en Supabase.
+  async function revisarProveedores() {
+    try {
+      const r = await fetch(`${cfg.supabaseUrl}/auth/v1/settings`, { headers: { apikey: cfg.supabaseAnonKey } });
+      const ext = (await r.json()).external || {};
+      document.querySelectorAll("[data-pei-proveedor]").forEach(b =>
+        b.classList.toggle("hidden", !ext[b.dataset.peiProveedor]));
+      const ninguno = !ext.google && !ext.azure;
+      document.body.classList.toggle("pei-solo-correo", ninguno);
+    } catch (_) {}
+  }
+
   function conectarBotones() {
+    document.querySelectorAll("[data-pei-proveedor]").forEach(b =>
+      b.addEventListener("click", () => entrarCon(b.dataset.peiProveedor)));
     document.querySelectorAll("[data-pei-abrir]").forEach(b =>
       b.addEventListener("click", () => abrirModal(b.dataset.peiAbrir)));
     $("pei-form").addEventListener("submit", enviar);
@@ -211,13 +244,14 @@
       document.querySelectorAll("[data-pei-limite]").forEach(el => (el.textContent = cfg.limites.generar));
     }
 
+    revisarProveedores();
     sesion = leerGuardada();
     const enlace = await leerEnlaceDelCorreo();
     if (sesion) await token();
     pintar();
-    if (enlace && enlace.error) { abrirModal("entrar"); mensaje(enlace.error, "error"); }
+    if (enlace && enlace.error) { abrirModal("inicio"); mensaje(enlace.error, "error"); }
     else if (enlace && enlace.tipo === "recovery") abrirModal("nueva");
-    else if (enlace && sesion) window.showToast && window.showToast("¡Cuenta activada! Ya puedes crear actividades.", "success");
+    else if (enlace && sesion) window.showToast && window.showToast(`¡Hola${sesion.user.nombre ? ", " + sesion.user.nombre : ""}! Ya puedes crear actividades.`, "success");
   }
 
   window.peiAuth = {
@@ -226,7 +260,7 @@
       const t = await token();
       return t ? { Authorization: `Bearer ${t}` } : {};
     },
-    sesionVencida: () => { guardar(null); pintar(); abrirModal("entrar"); },
+    sesionVencida: () => { guardar(null); pintar(); abrirModal("inicio"); },
     mostrarCupo: cupo => {
       if (!cupo || !cupo.limite) return;
       const quedan = Math.max(0, cupo.limite - cupo.usado);
