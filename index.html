@@ -14,8 +14,52 @@
   <meta name="theme-color" content="#0f3d64">
   <!-- Estilos 100% integrados sin depender de CDNs externos -->
   <link rel="stylesheet" href="./css/styles.css?v=2.2">
+  <link rel="stylesheet" href="./css/portada.css?v=1">
 </head>
-<body>
+<body class="pei-fuera">
+
+  <!-- PORTADA (visitantes sin cuenta) -->
+  <div id="portada" class="pei-portada">
+    <header class="pei-top">
+      <div class="container pei-top-inner">
+        <div class="brand-wrapper">
+          <img src="./assets/logo.png" alt="Peidagogos STEAM" class="brand-logo">
+          <div class="brand-title">Peidagogos <span style="color:#0ea5e9;">STEAM</span></div>
+        </div>
+        <button type="button" class="pei-btn-borde pei-solo-registro" data-pei-abrir="entrar">Entrar</button>
+      </div>
+    </header>
+
+    <section class="container pei-hero">
+      <div class="pei-hero-texto">
+        <span class="pei-etiqueta">Para docentes · Gratis</span>
+        <h1>Crea juegos educativos con IA en 1&nbsp;minuto</h1>
+        <p class="pei-sub">Escribe el tema de tu clase, elige el grado y Peidagogos arma un juego interactivo listo para tus estudiantes, con lectura y taller incluidos.</p>
+        <div class="pei-acciones pei-solo-registro">
+          <button type="button" class="pei-btn-principal" data-pei-abrir="registro">Crear cuenta gratis</button>
+          <button type="button" class="pei-btn-texto" data-pei-abrir="entrar">Ya tengo cuenta</button>
+        </div>
+        <p class="pei-nota pei-solo-registro">Gratis: hasta <strong data-pei-limite>5</strong> actividades al día. Sin tarjeta.</p>
+        <p class="pei-nota pei-aviso-preparando">Estamos preparando las cuentas de docentes. Vuelve en unas horas.</p>
+      </div>
+      <div class="pei-hero-tarjeta" aria-hidden="true">
+        <div class="pei-demo-campo"><span>Tema</span>La mitocondria y el ATP</div>
+        <div class="pei-demo-campo"><span>Grado</span>Secundaria (6° a 9°)</div>
+        <div class="pei-demo-campo"><span>Juego</span>Escape Room Digital</div>
+        <div class="pei-demo-boton">Generar actividad interactiva</div>
+      </div>
+    </section>
+
+    <section class="container pei-pasos">
+      <div class="pei-paso"><b>1</b><h3>Escribe el tema</h3><p>El de tu clase de hoy, en tus palabras. La IA sugiere los conceptos clave.</p></div>
+      <div class="pei-paso"><b>2</b><h3>Elige entre 22 juegos</h3><p>Sopa de letras, crucigrama, escape room, trivia contra reloj, etiquetar diagramas y más.</p></div>
+      <div class="pei-paso"><b>3</b><h3>Descárgalo y compártelo</h3><p>Es un solo archivo que se abre en cualquier computador o celular, incluso sin internet.</p></div>
+    </section>
+
+    <section class="container pei-para">
+      <p>Para todos los niveles: transición, primaria, secundaria, media, educación superior y grupos con necesidades de inclusión.</p>
+    </section>
+  </div>
 
   <!-- ENCABEZADO PRINCIPAL -->
   <header class="main-header">
@@ -34,7 +78,11 @@
       </div>
 
       <!-- Estado de Conexión IA -->
-      <div>
+      <div class="pei-header-der">
+        <div id="pei-usuario" class="pei-usuario">
+          <span class="pei-usuario-correo"></span>
+          <button id="pei-salir" type="button" class="pei-btn-texto">Salir</button>
+        </div>
         <div id="api-status-pill" class="api-pill connected" title="Servidor Peidagogos STEAM con IA conectado">
           <span class="pulse-dot"></span>
           <span>IA Conectada</span>
@@ -412,6 +460,29 @@
   </div>
 
   <!-- CONTENEDOR DE TOASTS -->
+
+  <!-- VENTANA: crear cuenta / entrar -->
+  <div id="pei-modal" class="pei-modal hidden" data-modo="registro">
+    <form id="pei-form" class="pei-modal-caja" novalidate>
+      <button id="pei-cerrar" type="button" class="pei-cerrar" aria-label="Cerrar">×</button>
+      <h2 id="pei-modal-titulo">Crea tu cuenta gratis</h2>
+      <label id="pei-campo-nombre" class="pei-campo">Tu nombre
+        <input id="pei-nombre" type="text" autocomplete="name" maxlength="80" placeholder="Ej.: Profe Ana">
+      </label>
+      <label id="pei-campo-correo" class="pei-campo">Correo
+        <input id="pei-correo" type="email" autocomplete="email" required placeholder="tucorreo@ejemplo.com">
+      </label>
+      <label id="pei-campo-clave" class="pei-campo">Contraseña
+        <input id="pei-clave" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo 6 caracteres">
+      </label>
+      <p id="pei-mensaje" class="pei-mensaje" role="status"></p>
+      <button id="pei-btn-enviar" type="submit" class="pei-btn-principal pei-ancho">Crear cuenta</button>
+      <p id="pei-pie-registro" class="pei-pie">¿Ya tienes cuenta? <button type="button" class="pei-btn-texto" data-pei-abrir="entrar">Entrar</button></p>
+      <p id="pei-pie-entrar" class="pei-pie hidden">¿No tienes cuenta? <button type="button" class="pei-btn-texto" data-pei-abrir="registro">Créala gratis</button><br>
+        <button type="button" class="pei-btn-texto" data-pei-abrir="olvido">Olvidé mi contraseña</button></p>
+      <p id="pei-pie-olvido" class="pei-pie hidden"><button type="button" class="pei-btn-texto" data-pei-abrir="entrar">Volver a entrar</button></p>
+    </form>
+  </div>
   <div id="toast-container" class="toast-container"></div>
 
   <!-- PIE DE PÁGINA -->
@@ -447,6 +518,7 @@
     }
   </script>
   <!-- Lógica auto-contenida (Cero restricciones CORS) -->
-  <script src="./js/bundle.js?v=2.3"></script>
+  <script src="./js/auth.js?v=1"></script>
+  <script src="./js/bundle.js?v=2.4"></script>
 </body>
 </html>

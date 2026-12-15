@@ -799,13 +799,14 @@ async function generateActivityWithOpenRouter({
     if (onStatus) onStatus("Conectando con el servidor Peidagogos...");
     const serverRes = await fetch("/api/generate", {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(effectiveKey ? { "Authorization": `Bearer ${effectiveKey}` } : {}) },
-      body: JSON.stringify({ prompt, model, ...(effectiveKey ? { apiKey: effectiveKey } : {}) })
+      headers: { "Content-Type": "application/json", ...(window.peiAuth ? await window.peiAuth.cabecera() : {}) },
+      body: JSON.stringify({ prompt, model })
     });
 
     if (serverRes.ok) {
       const data = await serverRes.json();
       if (data.html) {
+        if (window.peiAuth && data.cupo) window.peiAuth.mostrarCupo(data.cupo);
         if (onStatus) onStatus("Â¡Actividad lista!");
         return data.html;
       }
@@ -818,6 +819,7 @@ async function generateActivityWithOpenRouter({
       } catch (_) {
         serverErrMsg = await serverRes.text().catch(() => "");
       }
+      if (serverRes.status === 401 && window.peiAuth) window.peiAuth.sesionVencida();
       if (!effectiveKey) {
         throw new Error(serverErrMsg || `Error del servidor (${serverRes.status})`);
       }
@@ -930,8 +932,8 @@ async function suggestKeywordsWithIA({ topic, grade, apiKey, model = "deepseek/d
   try {
     const serverRes = await fetch("/api/suggest-keywords", {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(effectiveKey ? { "Authorization": `Bearer ${effectiveKey}` } : {}) },
-      body: JSON.stringify({ topic, grade, model, ...(effectiveKey ? { apiKey: effectiveKey } : {}) })
+      headers: { "Content-Type": "application/json", ...(window.peiAuth ? await window.peiAuth.cabecera() : {}) },
+      body: JSON.stringify({ topic, grade, model })
     });
 
     if (serverRes.ok) {
@@ -946,6 +948,7 @@ async function suggestKeywordsWithIA({ topic, grade, apiKey, model = "deepseek/d
       } catch (_) {
         serverErrMsg = await serverRes.text().catch(() => "");
       }
+      if (serverRes.status === 401 && window.peiAuth) window.peiAuth.sesionVencida();
       if (!effectiveKey) {
         throw new Error(serverErrMsg || `Error del servidor (${serverRes.status})`);
       }
@@ -1300,21 +1303,6 @@ function attachEvents() {
     const model = dom.modelSelect.value;
     setStoredModel(model);
     showToast("Modelo pedagógico actualizado correctamente.", "success");
-    return;
-    const model = dom.modelSelect.value;
-    setStoredApiKey(key);
-    setStoredModel(model);
-    updateApiStatusUI();
-    if (key) {
-      showToast("Configuración guardada: Usando clave manual.", "success");
-    } else if (state.serverHasKey) {
-      showToast("Configuración guardada: Usando clave del servidor (Render).", "success");
-    } else {
-      showToast("Configuración de OpenRouter guardada.", "info");
-    }
-    return;
-    initApiStatus();
-    showToast("ConfiguraciÃ³n de OpenRouter guardada correctamente.", "success");
   });
 
   // Pill del header abre configuraciÃ³n
