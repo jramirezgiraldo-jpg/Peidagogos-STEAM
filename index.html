@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Peidagogos STEAM — Plataforma de Gamificación con IA</title>
+  <title>Peidagogos · Crea juegos para tus clases</title>
   <meta name="description" content="Crea actividades y juegos educativos interactivos en 1 solo archivo HTML autónomo para tus estudiantes.">
   <link rel="icon" type="image/png" href="./assets/favicon.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
@@ -11,10 +11,10 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0f3d64">
+  <meta name="theme-color" content="#0A2540">
   <!-- Estilos 100% integrados sin depender de CDNs externos -->
-  <link rel="stylesheet" href="./css/styles.css?v=2.2">
-  <link rel="stylesheet" href="./css/portada.css?v=2">
+  <link rel="stylesheet" href="./css/styles.css?v=3.2">
+  <link rel="stylesheet" href="./css/portada.css?v=3">
 </head>
 <body class="pei-fuera">
 
@@ -23,8 +23,8 @@
     <header class="pei-top">
       <div class="container pei-top-inner">
         <div class="brand-wrapper">
-          <img src="./assets/logo.png" alt="Peidagogos STEAM" class="brand-logo">
-          <div class="brand-title">Peidagogos <span style="color:#0ea5e9;">STEAM</span></div>
+          <img src="./assets/pei/pei-neutral-sonrie-normal.svg" alt="" class="brand-logo" width="34" height="44">
+          <div class="brand-title">Peidagogos <span class="brand-steam">STEAM</span></div>
         </div>
         <button type="button" class="pei-btn-borde pei-solo-registro" data-pei-abrir="inicio">Entrar</button>
       </div>
@@ -37,21 +37,24 @@
         <p class="pei-sub">Escribe el tema de tu clase, elige el grado y Peidagogos arma un juego interactivo listo para tus estudiantes, con lectura y taller incluidos.</p>
         <div class="pei-acciones pei-solo-registro">
           <button type="button" class="pei-btn-principal" data-pei-abrir="inicio">Empezar gratis</button>
-          <span class="pei-nota-botones">Entra con tu cuenta de Google o Microsoft. Sin registros.</span>
+          <span class="pei-nota-botones">Entra con tu cuenta de Google. Sin formularios largos.</span>
         </div>
         <p class="pei-nota pei-solo-registro">Gratis: hasta <strong data-pei-limite>2</strong> actividades al día.</p>
         <p class="pei-nota pei-aviso-preparando">Estamos preparando las cuentas de docentes. Vuelve en unas horas.</p>
       </div>
-      <div class="pei-hero-tarjeta" aria-hidden="true">
-        <div class="pei-demo-campo"><span>Tema</span>La mitocondria y el ATP</div>
-        <div class="pei-demo-campo"><span>Grado</span>Secundaria (6° a 9°)</div>
-        <div class="pei-demo-campo"><span>Juego</span>Escape Room Digital</div>
-        <div class="pei-demo-boton">Generar actividad interactiva</div>
+      <div class="pei-hero-muestra" aria-hidden="true">
+        <img src="./assets/pei/pei-senala-sonrie-normal.svg" alt="" class="pei-hero-pei" width="132" height="172">
+        <div class="pei-hero-tarjeta">
+          <div class="pei-demo-campo"><span>Tema</span>Los pisos térmicos de Colombia</div>
+          <div class="pei-demo-campo"><span>Grado</span>Grado 4°</div>
+          <div class="pei-demo-campo"><span>Juego</span>Sopa de letras</div>
+          <div class="pei-demo-boton">Crear mi actividad</div>
+        </div>
       </div>
     </section>
 
     <section class="container pei-pasos">
-      <div class="pei-paso"><b>1</b><h3>Escribe el tema</h3><p>El de tu clase de hoy, en tus palabras. La IA sugiere los conceptos clave.</p></div>
+      <div class="pei-paso"><b>1</b><h3>Escribe el tema</h3><p>El de tu clase de hoy, en tus palabras. Peidagogos te sugiere los saberes previos.</p></div>
       <div class="pei-paso"><b>2</b><h3>Elige entre 22 juegos</h3><p>Sopa de letras, crucigrama, escape room, trivia contra reloj, etiquetar diagramas y más.</p></div>
       <div class="pei-paso"><b>3</b><h3>Descárgalo y compártelo</h3><p>Es un solo archivo que se abre en cualquier computador o celular, incluso sin internet.</p></div>
     </section>
@@ -66,27 +69,18 @@
   <header class="main-header">
     <div class="container header-inner">
       
-      <!-- Identidad Oficial Peidagogos STEAM -->
+      <!-- Marca: Pei y el nombre en texto -->
       <div class="brand-wrapper">
-        <img src="./assets/logo.png" alt="Peidagogos STEAM Logo" class="brand-logo">
+        <img src="./assets/pei/pei-neutral-sonrie-normal.svg" alt="" class="brand-logo" width="34" height="44">
         <div class="brand-info">
-          <div class="brand-title">
-            Peidagogos <span style="color: #0ea5e9;">STEAM</span>
-            <span class="badge-version">v1.0 IA</span>
-          </div>
-          <div class="brand-subtitle">Plataforma de Gamificación y Creación de OVA</div>
+          <div class="brand-title">Peidagogos <span class="brand-steam">STEAM</span></div>
         </div>
       </div>
 
-      <!-- Estado de Conexión IA -->
       <div class="pei-header-der">
         <div id="pei-usuario" class="pei-usuario">
           <span class="pei-usuario-correo"></span>
           <button id="pei-salir" type="button" class="pei-btn-texto">Salir</button>
-        </div>
-        <div id="api-status-pill" class="api-pill connected" title="Servidor Peidagogos STEAM con IA conectado">
-          <span class="pulse-dot"></span>
-          <span>IA Conectada</span>
         </div>
       </div>
 
@@ -96,20 +90,20 @@
     <nav class="container nav-bar">
       <button data-tab="generator" class="nav-tab active">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        <span>Crear Actividad</span>
+        <span>Crear</span>
       </button>
 
       <button data-tab="catalog" class="nav-tab">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-        <span>Catálogo de Formatos (22)</span>
+        <span>Juegos</span>
       </button>
 
       <button data-tab="library" class="nav-tab">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-        <span>Mis Actividades</span>
+        <span>Mis actividades</span>
       </button>
 
-      <button data-tab="settings" class="nav-tab">
+      <button data-tab="settings" class="nav-tab hidden" hidden aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
         <span>Modelo de IA</span>
       </button>
@@ -125,20 +119,20 @@
       <!-- Paso 1: Configuración Pedagógica -->
       <div class="card-panel">
         <div class="panel-header">
-          <span class="step-badge">Paso 1: Parámetros Pedagógicos</span>
-          <h2 class="panel-title">¿Qué tema deseas trabajar hoy con tus alumnos?</h2>
-          <p class="panel-desc">Indica el tema y grado escolar. Peidagogos redactará el contenido, programará el juego interactivo y generará la lectura teórica con su taller para el cuaderno.</p>
+          <span class="step-badge">Paso 1 · Tu clase</span>
+          <h2 class="panel-title">¿Qué tema vas a trabajar hoy con tus estudiantes?</h2>
+          <p class="panel-desc">Escribe el tema y el grado. Peidagogos arma el juego, una lectura corta y un taller para el cuaderno.</p>
         </div>
 
         <div class="form-grid">
           
           <div class="form-group">
-            <label class="form-label" for="topic-input">Tema de la Clase / Actividad *</label>
-            <input id="topic-input" type="text" class="form-input" placeholder="Ej.: La célula animal y vegetal, La Revolución Industrial, El Ciclo del Agua...">
+            <label class="form-label" for="topic-input">Tema de la clase</label>
+            <input id="topic-input" type="text" class="form-input" placeholder="Ej.: La célula animal y vegetal, los pisos térmicos, el ciclo del agua…">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="grade-select">Nivel Educativo / Grado *</label>
+            <label class="form-label" for="grade-select">Grado</label>
             <select id="grade-select" class="form-select">
               <option value="Grado transición (preescolar, 5 años)">Transición (preescolar)</option>
               <option value="Grado 1° (primero) de primaria">Grado 1° (primero)</option>
@@ -162,15 +156,15 @@
               <span>Saberes previos para el juego (opcional)</span>
               <button id="suggest-keywords-btn" type="button" class="btn-suggest">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                <span>Sugerir con IA</span>
+                <span>Sugerir</span>
               </button>
             </div>
-            <input id="keywords-input" type="text" class="form-input" placeholder="Lo que tus estudiantes ya saben. Ej. para la célula: ladrillo, casa, fábrica, piel, energía... (o deja que la IA los sugiera)">
+            <input id="keywords-input" type="text" class="form-input" placeholder="Lo que tus estudiantes ya saben. Ej. para la célula: ladrillo, casa, fábrica, piel, energía… (o toca Sugerir)">
           </div>
 
           <div class="form-group form-full">
-            <label class="form-label" for="instruction-input">Guía o Instrucción para el Estudiante</label>
-            <input id="instruction-input" type="text" class="form-input" placeholder="Instrucción que guiará al estudiante al comenzar el juego...">
+            <label class="form-label" for="instruction-input">Instrucción para tus estudiantes</label>
+            <input id="instruction-input" type="text" class="form-input" placeholder="Lo que leerán tus estudiantes al empezar el juego">
           </div>
 
         </div>
@@ -180,74 +174,63 @@
       <div class="card-panel">
         <div class="panel-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px;">
           <div>
-            <span class="step-badge">Paso 2: Formato de Actividad</span>
-            <h2 class="panel-title">Elige el Tipo de Juego (Menú con 22 Formatos)</h2>
-            <p class="panel-desc">Selecciona en el menú desplegable la actividad pedagógica que deseas generar:</p>
+            <span class="step-badge">Paso 2 · El juego</span>
+            <h2 class="panel-title">Elige el juego</h2>
+            <p class="panel-desc">Hay 22 tipos. Si no sabes cuál, mira el catálogo.</p>
           </div>
-          <button onclick="document.querySelector('[data-tab=catalog]').click()" style="background:none; border:none; color:var(--primary); font-size:13px; font-weight:700; cursor:pointer;">
-            Ver catálogo completo con detalles →
+          <button type="button" onclick="document.querySelector('[data-tab=catalog]').click()" style="background:none; border:none; color:var(--primary); font-size:15px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px;">
+            Ver los 22 juegos →
           </button>
         </div>
 
         <div class="form-group" style="margin-bottom: 16px;">
-          <select id="activity-select-dropdown" class="form-select" style="font-size:15px; font-weight:700; padding:14px 18px; border:2px solid var(--primary); background:#f8fafc; color:var(--slate-900);">
-            <optgroup label="📝 Juegos de Palabras y Léxico">
-              <option value="sopa-de-letras" selected>#1. Sopa de Letras — (Cuadrícula táctil 15x15 con trazo continuo)</option>
-              <option value="crucigrama">#2. Crucigrama Tradicional — (Celdas cruzadas con auto-recorte)</option>
-              <option value="completar-parrafo">#8. Completar el Párrafo — (Huecos en texto con palabras distractoras)</option>
-              <option value="anagrama">#9. Anagrama — (Fichas Scrabble desordenadas en 10 niveles)</option>
-              <option value="mision-rescate">#13. Misión Rescate — (Ahorcado moderno con escudo de energía)</option>
-              <option value="rompecabezas-frases">#15. Rompecabezas de Frases — (Reconstrucción de leyes y citas)</option>
+          <select id="activity-select-dropdown" class="form-select" style="font-size:16px; font-weight:600; padding:14px 18px; border:2px solid var(--primary); background:#fff; color:var(--slate-900);">
+            <optgroup label="Juegos de palabras">
+              <option value="sopa-de-letras" selected>Sopa de letras</option>
+              <option value="crucigrama">Crucigrama</option>
+              <option value="completar-parrafo">Completar el párrafo (con palabras para escoger)</option>
+              <option value="anagrama">Anagrama (ordenar letras)</option>
+              <option value="mision-rescate">Misión rescate (como el ahorcado)</option>
+              <option value="rompecabezas-frases">Rompecabezas de frases</option>
             </optgroup>
-            <optgroup label="🧠 Memoria, Asociación y Clasificación">
-              <option value="emparejar">#3. Emparejar Columnas — (Conceptos vs Definiciones)</option>
-              <option value="concentrese">#4. Concéntrese / Memoria — (Tablero de 20 cartas 3D flip)</option>
-              <option value="tap-and-sort">#6. Clasificador Tap & Sort — (Clasificación por categorías táctil)</option>
-              <option value="ordenar-secuencia">#10. Ordenar la Secuencia — (Línea de tiempo con flechas ⬆️ ⬇️)</option>
+            <optgroup label="Memoria y clasificación">
+              <option value="emparejar">Emparejar columnas</option>
+              <option value="concentrese">Concéntrese (memoria con cartas)</option>
+              <option value="tap-and-sort">Clasificar en grupos</option>
+              <option value="ordenar-secuencia">Ordenar los pasos de un proceso</option>
             </optgroup>
-            <optgroup label="🚀 Aventura, Retos y Toma de Decisiones">
-              <option value="laberinto-decisiones">#5. Laberinto de Decisiones — (Historia ramificada con ≥8 escenas)</option>
-              <option value="escape-room">#7. Escape Room Digital — (4 salas, estilo cyberpunk con teclado virtual)</option>
-              <option value="criptograma">#18. Criptograma Científico — (Mensaje cifrado con runas y preguntas)</option>
+            <optgroup label="Aventura y retos">
+              <option value="laberinto-decisiones">Laberinto de decisiones (historia con caminos)</option>
+              <option value="escape-room">Escape room (4 salas con acertijos)</option>
+              <option value="criptograma">Criptograma (mensaje secreto)</option>
             </optgroup>
-            <optgroup label="⚡ Arcade, Concursos y Velocidad">
-              <option value="tarjetas-swipe">#12. Tarjetas Swipe — (Verdadero/Falso estilo Tinder con mazo)</option>
-              <option value="lluvia-conceptos">#14. Lluvia de Conceptos — (Arcade de palabras cayendo y vidas)</option>
-              <option value="trivia-reloj">#16. Trivia Contra Reloj — (Temporizador 15s con racha multiplicadora 🔥)</option>
-              <option value="ruleta-saber">#17. Ruleta del Saber — (Ruleta giratoria por categorías)</option>
-              <option value="jeopardy">#19. Tablero de Pistas Jeopardy — (Preguntas de 100, 200 y 300 puntos)</option>
+            <optgroup label="Concursos y velocidad">
+              <option value="tarjetas-swipe">Verdadero o falso con tarjetas</option>
+              <option value="lluvia-conceptos">Lluvia de conceptos</option>
+              <option value="trivia-reloj">Trivia contra reloj</option>
+              <option value="ruleta-saber">Ruleta del saber</option>
+              <option value="jeopardy">Tablero de pistas (100, 200 y 300 puntos)</option>
             </optgroup>
-            <optgroup label="🗺️ Diagramas y Localización">
-              <option value="etiquetar-diagrama">#11. Etiquetar Diagrama — (SVG interactivo con puntos calientes parpadeantes)</option>
+            <optgroup label="Dibujos">
+              <option value="etiquetar-diagrama">Etiquetar un dibujo</option>
             </optgroup>
-            <optgroup label="🎹 Música y Simuladores">
-              <option value="piano-interactivo">#20. Simulador de Piano Interactivo — (Audio Web Audio API ADSR 2 octavas)</option>
+            <optgroup label="Música">
+              <option value="piano-interactivo">Piano para tocar (2 octavas)</option>
             </optgroup>
-            <optgroup label="📖 Lectoescritura e Inclusión Educativa">
-              <option value="lectoescritura-adaptada">#21. Lectoescritura Adaptada — (Lectura silábica coloreada, regleta y voz)</option>
-              <option value="lectoescritura-desde-cero">#22. SUPER PROMPT: Lectoescritura Inicial — (Sonidos de palmas 👏, tren y pizarra mágica)</option>
+            <optgroup label="Lectura, escritura e inclusión">
+              <option value="lectoescritura-adaptada">Lectura adaptada (sílabas de colores y voz)</option>
+              <option value="lectoescritura-desde-cero">Lectoescritura inicial (transición a 2°)</option>
             </optgroup>
           </select>
         </div>
 
         <div id="selected-activity-summary" class="selected-summary-box">
-          <div class="card-icon" style="background:#e0f2fe; color:var(--primary); width:52px; height:52px; border-radius:12px; display:flex; align-items:center; justify-content:center;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16M6 4v16M12 4v16M18 4v16"/></svg>
-          </div>
-          <div style="flex:1;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-              <span style="background:#e0f2fe; color:var(--primary); font-size:11px; font-weight:800; padding:3px 10px; border-radius:6px;">Formato #1</span>
-              <span style="font-size:12px; font-weight:700; color:#15803d; background:#dcfce7; padding:3px 10px; border-radius:6px;">Léxico y Reconocimiento</span>
-              <span style="font-size:12px; color:var(--slate-500); font-weight:600;">• Recomendado: Primaria y Secundaria</span>
-            </div>
-            <h4 style="font-size:17px; font-weight:800; color:var(--slate-900); margin-bottom:4px;">Sopa de Letras</h4>
-            <p style="font-size:13px; color:var(--slate-600); line-height:1.5;">Cuadrícula táctil interactiva 15x15 con trazo continuo, palabras en horizontal, vertical y diagonal, con badges tachables.</p>
-          </div>
+          <!-- Lo llena js/bundle.js con el juego elegido -->
         </div>
 
         <button id="generate-btn" type="button" class="btn-generate" onclick="window.handleGenerateActivity ? window.handleGenerateActivity() : null">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-          <span>Generar actividad interactiva</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>Crear mi actividad</span>
         </button>
 
 
@@ -259,9 +242,9 @@
         
         <div class="preview-toolbar">
           <div>
-            <span class="step-badge" style="background:#dcfce7; color:#15803d;">¡Actividad Lista!</span>
-            <h3 id="preview-title" class="panel-title" style="font-size:20px; margin-top:4px;">Vista Previa Interactiva</h3>
-            <p id="preview-subtitle" class="panel-desc">Prueba el juego abajo. Haz scroll hacia abajo en el juego para ver la lectura teórica y el taller para el cuaderno.</p>
+            <span class="step-badge" style="background:#eaf5e0; color:#3a6b18;">Lista</span>
+            <h3 id="preview-title" class="panel-title" style="font-size:22px; margin-top:4px;">Así quedó tu actividad</h3>
+            <p id="preview-subtitle" class="panel-desc">Pruébala aquí. Baja dentro del juego para ver la lectura y el taller para el cuaderno.</p>
           </div>
 
           <div class="preview-actions">
@@ -273,7 +256,7 @@
               </button>
               <button id="preview-mode-desktop" class="view-toggle-btn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-                <span>Pantalla Completa</span>
+                <span>Computador</span>
               </button>
             </div>
 
@@ -281,18 +264,18 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             </button>
 
-            <button id="copy-html-btn" class="btn-action" title="Copiar código HTML">
+            <button id="copy-html-btn" class="btn-action" title="Copiar el archivo">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
               <span>Copiar</span>
             </button>
 
-            <button id="open-new-tab-btn" class="btn-action" title="Abrir en pestaña nueva">
+            <button id="open-new-tab-btn" class="btn-action" title="Abrir en una pestaña nueva">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3"/></svg>
             </button>
 
             <button id="download-btn" class="btn-action btn-download">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              <span>Descargar .html Autónomo</span>
+              <span>Descargar</span>
             </button>
 
           </div>
@@ -314,10 +297,10 @@
         
         <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
           <div>
-            <h2 class="panel-title">Catálogo Completo de Actividades (22)</h2>
-            <p class="panel-desc">Explora la colección de formatos didácticos interactivos listos para generar con IA.</p>
+            <h2 class="panel-title">Los 22 juegos</h2>
+            <p class="panel-desc">Mira cómo es cada juego y crea uno con un clic.</p>
           </div>
-          <input id="catalog-search" type="text" class="form-input" style="width:260px;" placeholder="Buscar formato por nombre...">
+          <input id="catalog-search" type="text" class="form-input" style="width:260px; max-width:100%;" placeholder="Buscar un juego…">
         </div>
 
         <div id="category-pills" class="catalog-filters">
@@ -335,18 +318,18 @@
     <section id="tab-library" class="tab-panel hidden">
       <div class="card-panel">
         <div class="panel-header">
-          <h2 class="panel-title">Mis Actividades Creadas</h2>
-          <p class="panel-desc">Tus actividades se almacenan en este navegador para que puedas jugarlas o descargarlas cuando quieras.</p>
+          <h2 class="panel-title">Mis actividades</h2>
+          <p class="panel-desc">Tus actividades se guardan en este navegador para que las juegues o descargues cuando quieras.</p>
         </div>
 
         <div id="library-empty" style="text-align:center; padding:60px 20px;">
           <div style="width:64px; height:64px; border-radius:16px; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto;">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
           </div>
-          <h3 style="font-size:16px; font-weight:800; color:var(--slate-900); margin-bottom:4px;">No tienes actividades guardadas todavía</h3>
-          <p style="font-size:13px; color:var(--slate-500); margin-bottom:20px;">Crea tu primera actividad en la pestaña "Crear Actividad" para comenzar tu colección.</p>
-          <button onclick="document.querySelector('[data-tab=generator]').click()" class="btn-action" style="background:var(--primary); color:white; border:none; padding:10px 20px;">
-            Crear Actividad Ahora
+          <h3 style="font-size:19px; color:var(--primary); margin-bottom:4px;">Todavía no tienes actividades guardadas</h3>
+          <p style="font-size:15px; color:var(--slate-500); margin-bottom:20px;">Cuando crees una, aparecerá aquí.</p>
+          <button type="button" onclick="document.querySelector('[data-tab=generator]').click()" class="btn-action" style="background:var(--primary); color:white; border:none; padding:12px 22px; font-size:15px;">
+            Crear mi primera actividad
           </button>
         </div>
 
@@ -357,43 +340,25 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 4: CONFIGURACIÓN -->
+    <!-- PESTAÑA 4: CALIDAD (escondida; el modelo recomendado queda fijo) -->
     <section id="tab-settings" class="tab-panel hidden">
       <div class="card-panel" style="max-width:680px; margin:0 auto;">
         <div class="panel-header">
-          <span class="step-badge">Motor de Inteligencia Artificial</span>
-          <h2 class="panel-title">Modelo de Inteligencia Artificial</h2>
-          <p class="panel-desc">La conexión con OpenRouter está gestionada y financiada automáticamente por el servidor. Puedes seleccionar qué modelo pedagógico prefieres usar para generar tus actividades.</p>
+          <h2 class="panel-title">Calidad de las actividades</h2>
+          <p class="panel-desc">Si una actividad sale con fallas, prueba con otro modelo.</p>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:20px;">
-          
-          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:16px; font-size:13px; color:#166534; display:flex; align-items:center; gap:12px;">
-            <div style="width:12px; height:12px; border-radius:50%; background:#16a34a; flex-shrink:0;"></div>
-            <div>
-              <strong>Conexión Automática Activa:</strong> La inteligencia artificial está configurada directamente en el servidor. Como docente, no necesitas ingresar ni gestionar ninguna clave API.
-            </div>
-          </div>
-
           <div class="form-group">
-            <label class="form-label" for="model-select">Modelo de Inteligencia Artificial</label>
+            <label class="form-label" for="model-select">Modelo</label>
             <select id="model-select" class="form-select">
               <!-- Renderizado dinámico -->
             </select>
-            <span style="font-size:11px; color:var(--slate-500); margin-top:4px;">
-              <strong>DeepSeek V3</strong> es la opción recomendada: genera código extenso y perfecto por una fracción de centavo.
-            </span>
-          </div>
-
-          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:16px; font-size:12px; color:#166534;">
-            <p style="font-weight:800; margin-bottom:4px;">💡 Integración Automática con Render:</p>
-            <p>La variable <code>OPENROUTER_API_KEY</code> configurada en Render es detectada y utilizada por defecto. No necesitas llenar este campo en cada dispositivo ni compartir tu clave.</p>
           </div>
 
           <button id="save-settings-btn" type="button" class="btn-generate" style="margin-top:0;">
-            Guardar Configuración
+            Guardar
           </button>
-
         </div>
       </div>
     </section>
@@ -403,45 +368,42 @@
   <!-- MODAL DE GENERACIÓN CON TIEMPO ESTIMADO -->
   <div id="generating-modal" class="modal-overlay hidden" style="z-index: 1000;">
     <div class="modal-content" style="max-width: 440px; text-align: center; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);">
-      <div style="background: linear-gradient(135deg, #0f3d64 0%, #0369a1 100%); color: white; padding: 24px 20px 20px;">
+      <div style="background: #0A2540; color: white; padding: 24px 20px 20px;">
         <div style="width: 56px; height: 56px; border-radius: 16px; background: rgba(255, 255, 255, 0.15); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
           <svg class="animate-spin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
           </svg>
         </div>
-        <h3 style="font-size: 19px; font-weight: 800; margin-bottom: 4px;">Creando tu Actividad</h3>
-        <p id="generating-text" style="font-size: 13px; opacity: 0.9; line-height: 1.4;">Diseñando el juego y redactando el taller didáctico...</p>
+        <h3 style="font-size: 21px; margin-bottom: 4px;">Creando tu actividad</h3>
+        <p id="generating-text" style="font-size: 14px; opacity: 0.9; line-height: 1.4;">Estamos armando el juego, la lectura y el taller.</p>
       </div>
 
       <div style="padding: 24px; background: #ffffff;">
         <!-- Cronómetro y Tiempo Estimado -->
         <div style="display: flex; justify-content: space-around; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 12px; margin-bottom: 20px;">
           <div>
-            <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.5px;">Tiempo Transcurrido</div>
-            <div id="generating-elapsed" style="font-size: 22px; font-weight: 800; color: #0f3d64; font-variant-numeric: tabular-nums;">0s</div>
+            <div style="font-size: 13px; color: #64748b; font-weight: 600;">Llevas</div>
+            <div id="generating-elapsed" style="font-size: 22px; font-weight: 700; color: #0A2540; font-variant-numeric: tabular-nums;">0s</div>
           </div>
           <div style="width: 1px; height: 36px; background: #cbd5e1;"></div>
           <div>
-            <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.5px;">Tiempo Estimado</div>
-            <div id="generating-estimate" style="font-size: 22px; font-weight: 800; color: #0284c7; font-variant-numeric: tabular-nums;">~20 - 35s</div>
+            <div style="font-size: 13px; color: #64748b; font-weight: 600;">Suele tardar</div>
+            <div id="generating-estimate" style="font-size: 22px; font-weight: 700; color: #0088CC; font-variant-numeric: tabular-nums;">20 a 35 s</div>
           </div>
         </div>
 
-        <!-- Barra de Progreso Elegante -->
+        <!-- Barra de progreso -->
         <div style="background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 12px;">
-          <div id="progress-bar" style="background: linear-gradient(90deg, #0284c7 0%, #10b981 100%); width: 0%; height: 100%; transition: width 0.3s ease; border-radius: 999px;"></div>
+          <div id="progress-bar" style="background: #68B92E; width: 0%; height: 100%; transition: width 0.3s ease; border-radius: 999px;"></div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; font-weight: 600;">
-          <span id="generating-phase">Iniciando motor de IA...</span>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #64748b; font-weight: 600;">
+          <span id="generating-phase">Empezando…</span>
           <span id="generating-pct">0%</span>
         </div>
 
-        <div style="margin-top: 18px; padding: 10px 14px; background: #f0fdf4; border-radius: 10px; border: 1px solid #bbf7d0; font-size: 11px; color: #166534; display: flex; align-items: center; gap: 8px; text-align: left;">
-          <span style="font-size: 16px;">💡</span>
-          <span>Programando lógica JavaScript, diseño móvil y taller sin conexión para el aula.</span>
-        </div>
+        <p style="margin-top: 18px; font-size: 14px; color: #475569; text-align: left;">No cierres esta pestaña mientras tanto.</p>
       </div>
     </div>
   </div>
@@ -450,7 +412,7 @@
   <div id="prompt-modal" class="modal-overlay hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 id="prompt-modal-title" style="font-size:15px; font-weight:800;">Prompt Maestro</h3>
+        <h3 id="prompt-modal-title" style="font-size:17px;">Instrucciones para la IA</h3>
         <button id="prompt-modal-close-btn" style="background:none; border:none; color:white; cursor:pointer;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -462,7 +424,7 @@
         <button onclick="document.getElementById('prompt-modal').classList.add('hidden')" class="btn-action">Cerrar</button>
         <button id="prompt-modal-copy-btn" class="btn-action" style="background:var(--primary); color:white; border:none;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-          <span>Copiar Prompt</span>
+          <span>Copiar instrucciones</span>
         </button>
       </div>
     </div>
@@ -484,7 +446,7 @@
           <svg width="20" height="20" viewBox="0 0 23 23" aria-hidden="true"><path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#7fba00" d="M12 1h10v10H12z"/><path fill="#00a4ef" d="M1 12h10v10H1z"/><path fill="#ffb900" d="M12 12h10v10H12z"/></svg>
           Continuar con Microsoft
         </button>
-        <p class="pei-pie">Sirve con Gmail, Outlook, Hotmail y correos institucionales.</p>
+        <p class="pei-pie">Sirve con Gmail y con correos institucionales de Google.</p>
         <p class="pei-pie pei-pie-chico"><button type="button" class="pei-btn-texto" data-pei-abrir="entrar">Usar otro correo</button></p>
       </div>
       <div id="pei-correo-form">
@@ -503,7 +465,7 @@
       <p id="pei-pie-entrar" class="pei-pie hidden">¿No tienes cuenta? <button type="button" class="pei-btn-texto" data-pei-abrir="registro">Créala gratis</button><br>
         <button type="button" class="pei-btn-texto" data-pei-abrir="olvido">Olvidé mi contraseña</button></p>
       <p id="pei-pie-olvido" class="pei-pie hidden"><button type="button" class="pei-btn-texto" data-pei-abrir="entrar">Volver a entrar</button></p>
-      <p class="pei-pie pei-pie-chico"><button type="button" class="pei-btn-texto" data-pei-abrir="inicio">← Entrar con Google o Microsoft</button></p>
+      <p class="pei-pie pei-pie-chico"><button type="button" class="pei-btn-texto" data-pei-abrir="inicio">← Entrar con Google</button></p>
       </div>
     </form>
   </div>
@@ -512,14 +474,11 @@
   <!-- PIE DE PÁGINA -->
   <footer class="main-footer">
     <div class="container footer-inner">
-      <div style="display:flex; align-items:center; gap:12px;">
-        <img src="./assets/logo.png" alt="Peidagogos STEAM Logo" style="height:32px; width:auto;">
-        <div>
-          <strong>Peidagogos STEAM</strong> (peidagogos.org) © 2026 — Plataforma de Gamificación con Inteligencia Artificial.
-        </div>
+      <div>
+        <strong>Peidagogos</strong> · Juegos para tus clases, también sin internet · © 2026
       </div>
-      <div style="color:var(--slate-400);">
-        Actividades interactivas 100% offline listas para el aula escolar.
+      <div>
+        <a href="/privacidad" style="color:var(--slate-600);">Privacidad</a> · <a href="/terminos" style="color:var(--slate-600);">Condiciones</a>
       </div>
     </div>
   </footer>
@@ -543,6 +502,6 @@
   </script>
   <!-- Lógica auto-contenida (Cero restricciones CORS) -->
   <script src="./js/auth.js?v=2"></script>
-  <script src="./js/bundle.js?v=2.5"></script>
+  <script src="./js/bundle.js?v=3.1"></script>
 </body>
 </html>

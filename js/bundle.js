@@ -72,11 +72,11 @@ const ACTIVITIES = [
   {
     id: "sopa-de-letras",
     number: 1,
-    title: "Sopa de Letras",
+    title: "Sopa de letras",
     category: "palabras",
-    badge: "Léxico y Reconocimiento",
+    badge: "Vocabulario",
     icon: "grid",
-    description: "Cuadrícula táctil 15x15 con trazo continuo, palabras en direcciones válidas y badges tachables.",
+    description: "Los estudiantes buscan 10 palabras del tema en horizontal, vertical y diagonal, y las van tachando.",
     gradeRecommended: "Primaria y Secundaria",
     suggestedInstructions: "Encuentra las 10 palabras sobre el tema buscando en horizontal, vertical y diagonal.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
@@ -107,9 +107,9 @@ Interfaz y Marcadores:
     number: 2,
     title: "Crucigrama",
     category: "palabras",
-    badge: "Definiciones y Cruces",
+    badge: "Definiciones",
     icon: "crossword",
-    description: "Crucigrama tradicional auto-recortado con numeración en esquina, pistas horizontales y verticales.",
+    description: "Los estudiantes leen pistas horizontales y verticales y escriben las respuestas en las casillas.",
     gradeRecommended: "Secundaria y Media",
     suggestedInstructions: "Lee las pistas y completa el crucigrama tocando las casillas para escribir.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
@@ -133,11 +133,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO (ALGORITMO Y DISEÑO ESTRICTO DE CRUCIGRAMA)
   {
     id: "emparejar",
     number: 3,
-    title: "Emparejar Columnas",
+    title: "Emparejar columnas",
     category: "clasificacion",
-    badge: "Asociación Directa",
+    badge: "Asociación",
     icon: "columns",
-    description: "Dos columnas independientes barajadas (conceptos vs definiciones) con selección táctil fluida.",
+    description: "Los estudiantes unen cada concepto con su definición: tocan uno a la izquierda y luego su pareja a la derecha.",
     gradeRecommended: "Primaria y Secundaria",
     suggestedInstructions: "Toca un concepto en la columna izquierda y luego su definición correspondiente en la derecha.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
@@ -160,11 +160,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO (JUEGO DE EMPAREJAR COLUMNAS)
   {
     id: "concentrese",
     number: 4,
-    title: "Concéntrese (Memoria)",
+    title: "Concéntrese (memoria)",
     category: "clasificacion",
-    badge: "Memoria y Retención",
+    badge: "Memoria",
     icon: "cards",
-    description: "Tablero de 20 cartas (grid 4x5) con animación 3D de volteo y conceptos emparejables.",
+    description: "Los estudiantes voltean 20 cartas y buscan las parejas de conceptos.",
     gradeRecommended: "Todos los niveles",
     suggestedInstructions: "Toca las cartas para voltearlas y encuentra los pares correspondientes.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
@@ -186,11 +186,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "laberinto-decisiones",
     number: 5,
-    title: "Laberinto de Decisiones",
+    title: "Laberinto de decisiones",
     category: "aventura",
-    badge: "Pensamiento Crítico",
+    badge: "Pensamiento crítico",
     icon: "branch",
-    description: "Historia interactiva ramificada con 8 o más escenas, decisiones con peso y múltiples finales pedagógicos.",
+    description: "Los estudiantes leen una historia y deciden qué hacer en cada escena. Cada decisión los lleva a un final distinto.",
     gradeRecommended: "Secundaria y Media",
     suggestedInstructions: "Lee atentamente cada situación y elige la mejor decisión para avanzar.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA O ESCENARIO: [${topic}]
@@ -210,11 +210,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "tap-and-sort",
     number: 6,
-    title: "Clasificador Tap & Sort",
+    title: "Clasificar en grupos",
     category: "clasificacion",
-    badge: "Taxonomía y Grupos",
+    badge: "Clasificación",
     icon: "boxes",
-    description: "Mecánica táctil limpia (sin arrastrar): toca el concepto central y luego la categoría correspondiente.",
+    description: "Los estudiantes tocan cada elemento y luego el grupo al que pertenece. No hay que arrastrar nada.",
     gradeRecommended: "Primaria y Secundaria",
     suggestedInstructions: "Toca un elemento de la lista central y luego toca el contenedor correcto.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA PRINCIPAL: [${topic}]
@@ -235,11 +235,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "escape-room",
     number: 7,
-    title: "Escape Room Digital",
+    title: "Escape room",
     category: "aventura",
-    badge: "Gamificación y Reto",
+    badge: "Reto",
     icon: "lock",
-    description: "4 salas temáticas estilo Cyberpunk/Laboratorio con acertijos numéricos y teclado Keypad en pantalla.",
+    description: "Los estudiantes resuelven acertijos en 4 salas y escriben el código de cada una para poder salir.",
     gradeRecommended: "Secundaria y Media",
     suggestedInstructions: "Resuelve los acertijos para obtener el código numérico y escapar.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
@@ -258,11 +258,11 @@ FASE 2: REQUISITOS TÉCNICOS
   {
     id: "completar-parrafo",
     number: 8,
-    title: "Completar el Párrafo",
+    title: "Completar el párrafo",
     category: "palabras",
-    badge: "Comprensión Textual",
+    badge: "Comprensión lectora",
     icon: "text",
-    description: "Párrafo con huecos en línea y banco de chips con distractores para afianzar conceptos clave.",
+    description: "Los estudiantes completan un párrafo con palabras de un banco que trae algunas trampas.",
     gradeRecommended: "Primaria y Secundaria",
     suggestedInstructions: "Toca una palabra del banco inferior y luego toca el espacio vacío en el texto.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA DEL TEXTO: [${topic}]
@@ -282,11 +282,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "anagrama",
     number: 9,
-    title: "Anagrama (Ordenar Letras)",
+    title: "Anagrama (ordenar letras)",
     category: "palabras",
-    badge: "Ortografía y Deducción",
+    badge: "Ortografía",
     icon: "shuffle",
-    description: "Fichas tipo Scrabble desordenadas para adivinar 10 palabras nivel a nivel leyendo pistas didácticas.",
+    description: "Los estudiantes leen una pista y ordenan las letras para formar la palabra. Son 10 niveles.",
     gradeRecommended: "Primaria y Secundaria",
     suggestedInstructions: "Lee la pista y toca las letras en el orden correcto.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
@@ -306,11 +306,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "ordenar-secuencia",
     number: 10,
-    title: "Ordenar la Secuencia",
+    title: "Ordenar los pasos",
     category: "clasificacion",
-    badge: "Procesos y Cronología",
+    badge: "Procesos y orden",
     icon: "list-ordered",
-    description: "Organización secuencial de procesos y ciclos mediante botones interactivos ⬆️ y ⬇️.",
+    description: "Los estudiantes ponen en orden los pasos de un proceso o los hechos de una historia con botones de subir y bajar.",
     gradeRecommended: "Todos los niveles",
     suggestedInstructions: "Usa las flechas para organizar los pasos en orden cronológico o lógico.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `PROCESO O SECUENCIA: [${topic}]
@@ -329,11 +329,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "etiquetar-diagrama",
     number: 11,
-    title: "Etiquetar Diagrama (Hotspots)",
+    title: "Etiquetar un dibujo",
     category: "diagramas",
-    badge: "Identificación Espacial",
+    badge: "Ubicación",
     icon: "map-pin",
-    description: "Diagrama visual esquemático en SVG inline con puntos calientes parpadeantes y menú selector.",
+    description: "Los estudiantes tocan cada punto marcado en un dibujo del tema y eligen su nombre.",
     gradeRecommended: "Secundaria y Media",
     suggestedInstructions: "Toca los puntos parpadeantes en el diagrama y selecciona la etiqueta correcta.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA DEL DIAGRAMA: [${topic}]
@@ -352,11 +352,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "tarjetas-swipe",
     number: 12,
-    title: "Tarjetas Swipe (Verdadero / Falso)",
+    title: "Verdadero o falso con tarjetas",
     category: "arcade",
-    badge: "Estilo Tinder / Mitos",
+    badge: "Mitos y verdades",
     icon: "swipe",
-    description: "Mazo de afirmaciones con arrastre gestual o botones para clasificar rápidamente en Verdadero o Falso.",
+    description: "Los estudiantes deslizan cada tarjeta a la derecha si es verdadera o a la izquierda si es falsa, y leen por qué.",
     gradeRecommended: "Primaria y Secundaria",
     suggestedInstructions: "Desliza a la derecha si es verdadero, o a la izquierda si es falso.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA DE LAS AFIRMACIONES: [${topic}]
@@ -374,11 +374,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "mision-rescate",
     number: 13,
-    title: "Misión Rescate (Ahorcado)",
+    title: "Misión rescate (ahorcado)",
     category: "palabras",
-    badge: "Vocabulario Dinámico",
+    badge: "Vocabulario",
     icon: "shield",
-    description: "Variante amigable del ahorcado: un escudo de energía o batería se descarga con cada fallo.",
+    description: "Como el ahorcado, pero amable: los estudiantes adivinan la palabra antes de que el escudo se quede sin energía.",
     gradeRecommended: "Primaria y Secundaria",
     suggestedInstructions: "Lee la pista y usa el teclado virtual para adivinar la palabra antes de que se agote la energía.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA DEL VOCABULARIO: [${topic}]
@@ -397,11 +397,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "lluvia-conceptos",
     number: 14,
-    title: "Lluvia de Conceptos (Arcade)",
+    title: "Lluvia de conceptos",
     category: "arcade",
-    badge: "Reflejos y Discriminación",
+    badge: "Atención y rapidez",
     icon: "cloud-rain",
-    description: "Conceptos cayendo en cascada por la pantalla: toca los correctos y esquiva las trampas.",
+    description: "Caen palabras por la pantalla y los estudiantes tocan solo las que pertenecen a la categoría.",
     gradeRecommended: "Secundaria y Media",
     suggestedInstructions: "Toca y explota solo las palabras de la categoría indicada antes de que caigan.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `CATEGORÍA OBJETIVO: [${topic}]
@@ -419,11 +419,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "rompecabezas-frases",
     number: 15,
-    title: "Rompecabezas de Frases",
+    title: "Rompecabezas de frases",
     category: "palabras",
-    badge: "Estructura Argumental",
+    badge: "Frases y definiciones",
     icon: "puzzle",
-    description: "Bloques de palabras desordenados para reconstruir leyes científicas, citas o axiomas.",
+    description: "Los estudiantes ordenan pedazos de una frase para armar una definición, una ley o una cita.",
     gradeRecommended: "Secundaria y Media",
     suggestedInstructions: "Toca los fragmentos en orden para reconstruir la definición correcta.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA O LEYES: [${topic}]
@@ -441,13 +441,13 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "trivia-reloj",
     number: 16,
-    title: "Trivia Contra Reloj (Racha)",
+    title: "Trivia contra reloj",
     category: "arcade",
-    badge: "Velocidad y Rachas",
+    badge: "Velocidad",
     icon: "zap",
-    description: "Preguntas con temporizador de 15 segundos y medidor de racha con fuego multiplicador (x1, x2, x3).",
+    description: "Los estudiantes responden cada pregunta en 15 segundos y ganan más puntos si encadenan aciertos.",
     gradeRecommended: "Todos los niveles",
-    suggestedInstructions: "Elige la opción correcta antes de que se acabe el tiempo. ¡Activa el multiplicador!",
+    suggestedInstructions: "Elige la opción correcta antes de que se acabe el tiempo. Si aciertas seguido, ganas más puntos.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA DEL CUESTIONARIO: [${topic}]
 NIVEL EDUCATIVO: [${grade}]
 INSTRUCCIÓN: [${instruction || "Elige la opción correcta antes de que se acabe el tiempo. ¡Activa el multiplicador!"}]
@@ -463,11 +463,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "ruleta-saber",
     number: 17,
-    title: "Ruleta del Saber",
+    title: "Ruleta del saber",
     category: "arcade",
-    badge: "Categorías y Giro",
+    badge: "Categorías",
     icon: "disc",
-    description: "Ruleta giratoria con conic-gradient, cálculo de ángulo y preguntas por categorías temáticas.",
+    description: "Los estudiantes giran una ruleta y responden preguntas de la categoría que salga.",
     gradeRecommended: "Secundaria y Media",
     suggestedInstructions: "Gira la ruleta y responde para llenar los medidores de cada categoría.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA PRINCIPAL: [${topic}]
@@ -485,11 +485,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "criptograma",
     number: 18,
-    title: "Criptograma Científico",
+    title: "Criptograma",
     category: "aventura",
-    badge: "Cifrado y Misterio",
+    badge: "Mensaje secreto",
     icon: "key",
-    description: "Frase enigmática con símbolos que se decodifica respondiendo preguntas de conocimiento pedagógico.",
+    description: "Los estudiantes responden preguntas y cada acierto revela letras de un mensaje secreto.",
     gradeRecommended: "Secundaria y Media",
     suggestedInstructions: "Resuelve las preguntas para decodificar los símbolos y revelar el mensaje secreto.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA DEL CRIPTOGRAMA: [${topic}]
@@ -507,11 +507,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "jeopardy",
     number: 19,
-    title: "Tablero de Pistas (Jeopardy)",
+    title: "Tablero de pistas",
     category: "arcade",
-    badge: "Puntajes Progresivos",
+    badge: "Concurso",
     icon: "table",
-    description: "Grid estilo concurso con preguntas de 100, 200 y 300 puntos organizadas por categorías.",
+    description: "Un tablero de concurso con preguntas de 100, 200 y 300 puntos, organizadas por categorías.",
     gradeRecommended: "Secundaria y Media",
     suggestedInstructions: "Toca una casilla, lee la pista y selecciona la respuesta correcta.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA DEL TABLERO: [${topic}]
@@ -529,11 +529,11 @@ FASE 2: DESARROLLO DEL INTERACTIVO
   {
     id: "piano-interactivo",
     number: 20,
-    title: "Simulador de Piano Interactivo",
+    title: "Piano para tocar",
     category: "simuladores",
-    badge: "Música y Acústica",
+    badge: "Música",
     icon: "music",
-    description: "Piano cromático virtual de 2 octavas (Do4 a Do6) con sintetizador Web Audio API ADSR y lección musical.",
+    description: "Un piano de 2 octavas en la pantalla para explorar las notas, con una lección corta de música.",
     gradeRecommended: "Todos los niveles",
     suggestedInstructions: "Toca las teclas del piano para explorar notas, frecuencias y completar la lección musical.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `[CONFIGURACIÓN INICIAL DEL OVA - LECCIÓN DE MÚSICA CON PIANO]
@@ -554,11 +554,11 @@ REQUISITOS TÉCNICOS CRÍTICOS:
   {
     id: "lectoescritura-adaptada",
     number: 21,
-    title: "Lectoescritura Adaptada (Neuroeducación)",
+    title: "Lectura adaptada",
     category: "lectoescritura",
-    badge: "Inclusión y Accesibilidad",
+    badge: "Inclusión",
     icon: "accessibility",
-    description: "OVA inclusivo con lectura silábica coloreada, regleta de lectura para evitar saltos y sintetizador de voz nativo.",
+    description: "Lectura por sílabas de colores, una regleta para no saltarse renglones y una voz que lee el texto en voz alta.",
     gradeRecommended: "Dificultades lectoras / Primaria",
     suggestedInstructions: "Activa la regleta o la lectura por sílabas coloreadas para facilitar la comprensión lectora.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `[CONFIGURACIÓN INICIAL DEL RECURSO - DIFICULTADES DE LECTOESCRITURA Y COMPRENSIÓN]
@@ -578,11 +578,11 @@ HERRAMIENTAS INCLUIDAS EN TIEMPO REAL:
   {
     id: "lectoescritura-desde-cero",
     number: 22,
-    title: "Lectoescritura Inicial (Desde Cero)",
+    title: "Lectoescritura inicial",
     category: "lectoescritura",
-    badge: "Alfabetización Inicial",
+    badge: "Primeras letras",
     icon: "book-open",
-    description: "Laboratorio para aprender a leer y escribir desde cero con sonidos de palmas, tren de sílabas y pizarra mágica con renglón ferrocarril.",
+    description: "Para aprender a leer y escribir desde cero: palmas para contar sílabas, un tren de sílabas y una pizarra para trazar letras.",
     gradeRecommended: "Transición, 1°, 2° y Alfabetización",
     suggestedInstructions: "Toca las fichas para escuchar los sonidos, armar palabras y trazar en la pizarra mágica.",
     buildPrompt: ({ topic, grade, keywords, instruction }) => `[CONFIGURACIÓN INICIAL DEL OVA - LABORATORIO DE LECTOESCRITURA INICIAL DESDE CERO]
@@ -606,14 +606,14 @@ ARQUITECTURA OBLIGATORIA:
 ];
 
 const CATEGORIES = [
-  { id: "all", name: "Todas las Actividades", count: 22 },
-  { id: "palabras", name: "Juegos de Palabras", count: 6 },
-  { id: "clasificacion", name: "Memoria y Clasificación", count: 4 },
-  { id: "aventura", name: "Narrativa y Desafíos", count: 3 },
-  { id: "arcade", name: "Arcade y Velocidad", count: 5 },
-  { id: "diagramas", name: "Diagramas e Imágenes", count: 1 },
-  { id: "simuladores", name: "Música y Simuladores", count: 1 },
-  { id: "lectoescritura", name: "Lectoescritura e Inclusión", count: 2 }
+  { id: "all", name: "Todos", count: 22 },
+  { id: "palabras", name: "Palabras", count: 6 },
+  { id: "clasificacion", name: "Memoria y clasificación", count: 4 },
+  { id: "aventura", name: "Aventura y retos", count: 3 },
+  { id: "arcade", name: "Concursos y velocidad", count: 5 },
+  { id: "diagramas", name: "Dibujos", count: 1 },
+  { id: "simuladores", name: "Música", count: 1 },
+  { id: "lectoescritura", name: "Lectura, escritura e inclusión", count: 2 }
 ];
 
 // Iconos SVG 100% autocontenidos con dimensiones fijas de 20x20px para máxima estabilidad
@@ -720,31 +720,27 @@ function downloadHtmlFile(fileName, htmlContent) {
 const OPENROUTER_MODELS = [
   {
     id: "deepseek/deepseek-chat",
-    name: "DeepSeek V3 (Recomendado)",
-    badge: "Ultra Económico y Rápido",
-    cost: "~$0.001 USD / actividad",
-    description: "Excelente generación de código frontend, JavaScript y lógica educativa sin truncamiento."
+    name: "Recomendado",
+    badge: "El que mejor funciona",
+    description: "El que usamos por defecto."
   },
   {
     id: "google/gemini-2.0-flash-001",
-    name: "Google Gemini 2.0 Flash",
-    badge: "Máxima Velocidad",
-    cost: "~$0.0014 USD / actividad",
-    description: "Ultra rápido, contexto amplio y muy buena respuesta para estructuras HTML."
+    name: "Alternativo rápido",
+    badge: "Más rápido",
+    description: "Responde más rápido."
   },
   {
     id: "openai/gpt-4o-mini",
-    name: "OpenAI GPT-4o Mini",
-    badge: "Alta Precisión",
-    cost: "~$0.002 USD / actividad",
-    description: "Gran seguimiento de instrucciones pedagógicas complejas y diseño visual."
+    name: "Alternativo 2",
+    badge: "Otra opción",
+    description: "Prueba este si el recomendado falla."
   },
   {
     id: "meta-llama/llama-3.3-70b-instruct",
-    name: "Meta Llama 3.3 70B",
-    badge: "Código Abierto",
-    cost: "~$0.002 USD / actividad",
-    description: "Gran capacidad didáctica y estructuración de contenido teórico."
+    name: "Alternativo 3",
+    badge: "Otra opción",
+    description: "Prueba este si los demás fallan."
   }
 ];
 
@@ -763,8 +759,9 @@ function setStoredApiKey(key) {
   }
 }
 
+// La pestaña de modelos está escondida: siempre se usa el modelo recomendado.
 function getStoredModel() {
-  return localStorage.getItem(STORAGE_KEY_MODEL) || "deepseek/deepseek-chat";
+  return OPENROUTER_MODELS[0].id;
 }
 
 function setStoredModel(modelId) {
@@ -826,7 +823,7 @@ async function generateActivityWithOpenRouter({
   const effectiveKey = (apiKey || getStoredApiKey() || "").trim();
   // 1. Intentar primero a través del backend seguro de Render (/api/generate)
   try {
-    if (onStatus) onStatus("Conectando con el servidor Peidagogos...");
+    if (onStatus) onStatus("Estamos armando el juego, la lectura y el taller.");
     const serverRes = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(window.peiAuth ? await window.peiAuth.cabecera() : {}) },
@@ -837,7 +834,7 @@ async function generateActivityWithOpenRouter({
       const data = await serverRes.json();
       if (data.html) {
         if (window.peiAuth && data.cupo) window.peiAuth.mostrarCupo(data.cupo);
-        if (onStatus) onStatus("¡Actividad lista!");
+        if (onStatus) onStatus("¡Tu actividad está lista!");
         return data.html;
       }
     }
@@ -864,7 +861,7 @@ async function generateActivityWithOpenRouter({
   // 2. Modo Cliente Directo (si no hay servidor o para desarrollo local)
   // Fallback si se ejecuta en cliente directo
   if (!effectiveKey) {
-    throw new Error("No hay conexión con el servidor ni clave configurada. Por favor recarga la página o ingresa tu clave en Configuración.");
+    throw new Error("No pudimos conectar con Peidagogos. Recarga la página e inténtalo de nuevo.");
   }
 
   if (onStatus) onStatus("Conectando con OpenRouter...");
@@ -949,7 +946,7 @@ REGLAS SUPREMAS:
 
   const cleanHtml = extractCleanHtml(accumulatedText);
   if (!cleanHtml || !cleanHtml.includes("<html")) {
-    throw new Error("La respuesta recibida no contiene una estructura HTML válida. Intenta nuevamente.");
+    throw new Error("La actividad salió incompleta. Inténtalo de nuevo.");
   }
 
   return cleanHtml;
@@ -993,7 +990,7 @@ async function suggestKeywordsWithIA({ topic, grade, apiKey, model = "deepseek/d
   // 2. Modo Cliente Directo
   // Fallback a cliente directo si hay clave local
   if (!effectiveKey) {
-    throw new Error("Se requiere conexión con el servidor o clave API de OpenRouter.");
+    throw new Error("No pudimos conectar con Peidagogos. Recarga la página e inténtalo de nuevo.");
   }
 
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -1021,7 +1018,7 @@ async function suggestKeywordsWithIA({ topic, grade, apiKey, model = "deepseek/d
   });
 
   if (!response.ok) {
-    throw new Error("No se pudieron sugerir las palabras clave.");
+    throw new Error("No pudimos sugerir los saberes previos. Inténtalo de nuevo.");
   }
 
   const data = await response.json();
@@ -1166,6 +1163,8 @@ async function initApiStatus() {
 }
 
 function updateApiStatusUI() {
+  // La pastilla "IA Conectada" ya no se muestra al docente.
+  if (!dom.apiStatusPill) return;
   dom.apiStatusPill.className = "api-pill connected";
   dom.apiStatusPill.innerHTML = `<span class="pulse-dot"></span> IA Conectada`;
   dom.apiStatusPill.title = "Servidor Peidagogos STEAM con IA conectado";
@@ -1204,7 +1203,7 @@ function renderModelOptions() {
   const currentModel = getStoredModel();
   dom.modelSelect.innerHTML = OPENROUTER_MODELS.map(m => `
     <option value="${m.id}" ${m.id === currentModel ? "selected" : ""}>
-      ${m.name} (${m.badge} - ${m.cost})
+      ${m.name}
     </option>
   `).join("");
 }
@@ -1241,7 +1240,7 @@ function attachEvents() {
     const topic = dom.topicInput.value.trim();
     const grade = dom.gradeSelect.value;
     if (!topic) {
-      showToast("Ingresa primero un tema para poder sugerir palabras clave.", "warning");
+      showToast("Escribe primero el tema de la clase.", "warning");
       dom.topicInput.focus();
       return;
     }
@@ -1258,18 +1257,18 @@ function attachEvents() {
       dom.suggestKeywordsBtn.disabled = true;
       dom.suggestKeywordsBtn.innerHTML = `
         <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-        <span>Generando...</span>
+        <span>Buscando…</span>
       `;
       const keywords = await suggestKeywordsWithIA({ topic, grade, model: getStoredModel() });
       dom.keywordsInput.value = keywords;
-      showToast("¡10 Palabras clave sugeridas con éxito!", "success");
+      showToast("Listo: te sugerimos 10 saberes previos.", "success");
     } catch (err) {
-      showToast(err.message || "Error al sugerir palabras.", "error");
+      showToast(err.message || "No pudimos sugerir los saberes previos. Inténtalo de nuevo.", "error");
     } finally {
       dom.suggestKeywordsBtn.disabled = false;
       dom.suggestKeywordsBtn.innerHTML = `
-        ${getIcon("sparkles")}
-        <span>Sugerir con IA</span>
+        ${getIcon("zap")}
+        <span>Sugerir</span>
       `;
     }
   });
@@ -1287,13 +1286,13 @@ function attachEvents() {
     const actType = (state.currentActivityMetadata?.activityTypeId || "juego");
     const fileName = `Peidagogos_${actType}_${topicName}.html`;
     downloadHtmlFile(fileName, state.currentHtmlOutput);
-    showToast(`Archivo "${fileName}" descargado con éxito.`, "success");
+    showToast("Listo, tu actividad se descargó.", "success");
   });
 
   dom.copyHtmlBtn.addEventListener("click", () => {
     if (!state.currentHtmlOutput) return;
     navigator.clipboard.writeText(state.currentHtmlOutput).then(() => {
-      showToast("¡Código HTML completo copiado al portapapeles!", "success");
+      showToast("Copiaste la actividad. Puedes pegarla en un archivo .html.", "success");
     });
   });
 
@@ -1332,11 +1331,11 @@ function attachEvents() {
   dom.saveSettingsBtn.addEventListener("click", () => {
     const model = dom.modelSelect.value;
     setStoredModel(model);
-    showToast("Modelo pedagógico actualizado correctamente.", "success");
+    showToast("Guardado.", "success");
   });
 
-  // Pill del header abre configuración
-  dom.apiStatusPill.addEventListener("click", () => switchTab("settings"));
+  // Pill del header abre configuración (ya no está en la página)
+  if (dom.apiStatusPill) dom.apiStatusPill.addEventListener("click", () => switchTab("settings"));
 
   // Modal de prompt
   dom.promptModalCloseBtn.addEventListener("click", closePromptModal);
@@ -1382,11 +1381,11 @@ function selectActivity(activityId) {
     </div>
     <div style="flex:1;">
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-        <span class="card-badge" style="background:#e0f2fe; padding:2px 8px; border-radius:4px;">Actividad #${act.number}</span>
-        <span style="font-size:11px; font-weight:700; color:var(--slate-500);">${act.badge}</span>
+        <span class="card-badge" style="background:#eaf5e0; color:#3a6b18; padding:2px 8px; border-radius:6px; font-size:12px; margin-top:0;">${act.badge}</span>
+        <span style="font-size:13px; color:var(--slate-500);">${act.gradeRecommended}</span>
       </div>
-      <h4 style="font-size:16px; font-weight:800; color:var(--slate-900); margin-bottom:2px;">${act.title}</h4>
-      <p style="font-size:12px; color:var(--slate-600); line-height:1.4;">${act.description}</p>
+      <h4 style="font-size:18px; color:var(--primary); margin-bottom:2px;">${act.title}</h4>
+      <p style="font-size:14px; color:var(--slate-600); line-height:1.45;">${act.description}</p>
     </div>
   `;
 
@@ -1418,7 +1417,7 @@ function renderActivitySelectors() {
 function renderCategoryPills() {
   dom.categoryPills.innerHTML = CATEGORIES.map(cat => `
     <button data-cat="${cat.id}" class="cat-pill ${cat.id === "all" ? "active" : ""}">
-      ${cat.name} (${cat.count})
+      ${cat.id === "all" ? cat.name : `${cat.name} (${cat.count})`}
     </button>
   `).join("");
 }
@@ -1440,25 +1439,22 @@ function renderCatalog() {
     <div class="catalog-card">
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <div class="card-icon" style="background:#e0f2fe; color:var(--primary); width:44px; height:44px; border-radius:10px;">
+          <div class="card-icon" style="background:var(--primary-light); color:var(--primary); width:44px; height:44px; border-radius:10px;">
             ${getIcon(act.icon)}
           </div>
-          <span style="font-size:11px; font-weight:800; color:var(--slate-400); background:var(--slate-100); padding:3px 8px; border-radius:12px;">#${act.number}</span>
+          <span class="card-badge" style="background:#eaf5e0; color:#3a6b18; padding:3px 10px; border-radius:6px; font-size:12px; margin-top:0;">${act.badge}</span>
         </div>
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-          <span class="card-badge" style="background:#f0fdf4; color:#15803d; padding:2px 8px; border-radius:4px;">${act.badge}</span>
-          <span style="font-size:11px; color:var(--slate-500);">${act.gradeRecommended}</span>
-        </div>
-        <h4 style="font-size:17px; font-weight:800; color:var(--slate-900); margin-bottom:6px;">${act.title}</h4>
-        <p style="font-size:13px; color:var(--slate-600); line-height:1.5; margin-bottom:16px;">${act.description}</p>
+        <h4 style="font-size:19px; color:var(--primary); margin-bottom:4px;">${act.title}</h4>
+        <p style="font-size:13px; color:var(--slate-500); margin-bottom:8px;">${act.gradeRecommended}</p>
+        <p style="font-size:14px; color:var(--slate-600); line-height:1.5; margin-bottom:16px;">${act.description}</p>
       </div>
 
       <div style="padding-top:14px; border-top:1px solid var(--slate-100); display:flex; gap:8px;">
         <button onclick="window.useActivityInGenerator('${act.id}')" class="btn-action" style="flex:1; background:var(--primary); color:white; border:none; justify-content:center;">
           ${getIcon("play")}
-          <span>Crear con este Formato</span>
+          <span>Usar este juego</span>
         </button>
-        <button onclick="window.showPromptModal('${act.id}')" class="btn-action" title="Ver Prompt Maestro">
+        <button onclick="window.showPromptModal('${act.id}')" class="btn-action" title="Ver las instrucciones que recibe la IA" aria-label="Ver las instrucciones que recibe la IA">
           ${getIcon("copy")}
         </button>
       </div>
@@ -1470,7 +1466,7 @@ window.useActivityInGenerator = function(activityId) {
   selectActivity(activityId);
   switchTab("generator");
   dom.topicInput.focus();
-  showToast("Formato cargado en el generador.", "info");
+  showToast("Listo. Ahora escribe el tema de tu clase.", "info");
 };
 
 window.showPromptModal = function(activityId) {
@@ -1484,11 +1480,11 @@ window.showPromptModal = function(activityId) {
     instruction: dom.instructionInput.value.trim() || act.suggestedInstructions
   });
 
-  dom.promptModalTitle.textContent = `Prompt Maestro: ${act.title}`;
+  dom.promptModalTitle.textContent = `Instrucciones para la IA: ${act.title}`;
   dom.promptModalCode.textContent = samplePrompt;
   dom.promptModalCopyBtn.onclick = () => {
     navigator.clipboard.writeText(samplePrompt).then(() => {
-      showToast("¡Prompt copiado al portapapeles!", "success");
+      showToast("Copiaste las instrucciones.", "success");
       closePromptModal();
     });
   };
@@ -1521,7 +1517,7 @@ async function handleGenerateActivity() {
         }
       }, 3500);
     }
-    showToast("⚠️ Por favor ingresa el Tema de la Clase en el campo de arriba (Paso 1).", "warning");
+    showToast("Escribe primero el tema de la clase.", "warning");
     dom.topicInput.focus();
     return;
   }
@@ -1536,7 +1532,7 @@ async function handleGenerateActivity() {
 
   if (!state.selectedActivityId) state.selectedActivityId = 'sopa-de-letras';
   const act = ACTIVITIES.find(a => a.id === state.selectedActivityId);
-  if (!act) { showToast('Por favor selecciona un tipo de actividad del catálogo.', 'warning'); return; }
+  if (!act) { showToast('Elige un juego.', 'warning'); return; }
 
   const compiledPrompt = act.buildPrompt({
     topic,
@@ -1551,7 +1547,7 @@ async function handleGenerateActivity() {
 
   try {
     state.isGenerating = true;
-    updateGeneratingUI(true, "Iniciando conexión con OpenRouter...");
+    updateGeneratingUI(true, "Estamos armando el juego, la lectura y el taller.");
     
     let receivedHtml = "";
     receivedHtml = await generateActivityWithOpenRouter({
@@ -1568,13 +1564,13 @@ async function handleGenerateActivity() {
         if (dom.generatingPct) dom.generatingPct.textContent = `${progress}%`;
         if (dom.generatingPhase) {
           if (progress < 30) {
-            dom.generatingPhase.textContent = "Estructurando contenidos didácticos...";
+            dom.generatingPhase.textContent = "Preparando los contenidos…";
           } else if (progress < 60) {
-            dom.generatingPhase.textContent = "Programando lógica del juego en JavaScript...";
+            dom.generatingPhase.textContent = "Armando el juego…";
           } else if (progress < 85) {
-            dom.generatingPhase.textContent = "Diseñando taller para el cuaderno y estilos CSS...";
+            dom.generatingPhase.textContent = "Escribiendo la lectura y el taller…";
           } else {
-            dom.generatingPhase.textContent = "Finalizando empaquetado autónomo...";
+            dom.generatingPhase.textContent = "Últimos detalles…";
           }
         }
         dom.progressBar.style.width = `${progress}%`;
@@ -1601,15 +1597,15 @@ async function handleGenerateActivity() {
     // Cargar en el simulador
     loadIntoPreview(receivedHtml);
     dom.previewTitle.textContent = `${act.title}: ${topic}`;
-    dom.previewSubtitle.textContent = `Nivel: ${grade} â€¢ Generado con ${getStoredModel()}`;
+    dom.previewSubtitle.textContent = `${grade} · Pruébala aquí y luego descárgala.`;
     
     // Desplazar vista hacia el simulador
     dom.previewSection.scrollIntoView({ behavior: "smooth" });
-    showToast("¡Actividad interactiva generada con éxito!", "success");
+    showToast("¡Tu actividad está lista!", "success");
 
   } catch (err) {
     console.error(err);
-    showToast(err.message || "Error durante la generación de la actividad.", "error");
+    showToast(err.message || "No pudimos crear la actividad. Inténtalo de nuevo.", "error");
   } finally {
     state.isGenerating = false;
     updateGeneratingUI(false);
@@ -1621,11 +1617,11 @@ function updateGeneratingUI(isGenerating, message = "") {
   if (isGenerating) {
     dom.generateBtn.innerHTML = `
       <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-      <span>Creando Actividad Interactiva...</span>
+      <span>Creando tu actividad…</span>
     `;
     if (dom.generatingModal) dom.generatingModal.classList.remove("hidden");
     if (dom.generatingPct) dom.generatingPct.textContent = "10%";
-    if (dom.generatingPhase) dom.generatingPhase.textContent = "Iniciando motor pedagógico...";
+    if (dom.generatingPhase) dom.generatingPhase.textContent = "Empezando…";
     if (dom.generatingElapsed) dom.generatingElapsed.textContent = "0s";
     state.elapsedSeconds = 0;
     if (state.timerInterval) clearInterval(state.timerInterval);
@@ -1637,8 +1633,8 @@ function updateGeneratingUI(isGenerating, message = "") {
     dom.progressBar.style.width = "15%";
   } else {
     dom.generateBtn.innerHTML = `
-      ${getIcon("sparkles")}
-      <span>Generar actividad interactiva</span>
+      ${getIcon("zap")}
+      <span>Crear mi actividad</span>
     `;
     if (state.timerInterval) {
       clearInterval(state.timerInterval);
@@ -1695,14 +1691,14 @@ function renderSavedActivities() {
       <div class="catalog-card">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <div class="card-icon" style="background:#e0f2fe; color:var(--primary); width:40px; height:40px; border-radius:8px;">
+            <div class="card-icon" style="background:var(--primary-light); color:var(--primary); width:40px; height:40px; border-radius:8px;">
               ${getIcon(act.icon)}
             </div>
             <span style="font-size:11px; color:var(--slate-400);">${dateFormatted}</span>
           </div>
-          <span class="card-badge" style="background:#f0fdf4; color:#15803d; padding:2px 8px; border-radius:4px;">${item.activityTitle}</span>
-          <h4 style="font-size:17px; font-weight:800; color:var(--slate-900); margin-top:8px; margin-bottom:4px;">${item.topic}</h4>
-          <p style="font-size:12px; color:var(--slate-500); margin-bottom:16px;">Nivel: ${item.grade}</p>
+          <span class="card-badge" style="background:#eaf5e0; color:#3a6b18; padding:3px 10px; border-radius:6px; font-size:12px;">${item.activityTitle}</span>
+          <h4 style="font-size:19px; color:var(--primary); margin-top:8px; margin-bottom:4px;">${item.topic}</h4>
+          <p style="font-size:13px; color:var(--slate-500); margin-bottom:16px;">${item.grade}</p>
         </div>
 
         <div style="padding-top:12px; border-top:1px solid var(--slate-100); display:flex; gap:8px;">
@@ -1710,10 +1706,10 @@ function renderSavedActivities() {
             ${getIcon("play")}
             <span>Jugar</span>
           </button>
-          <button onclick="window.downloadSavedActivity('${item.id}')" class="btn-action" title="Descargar HTML">
+          <button onclick="window.downloadSavedActivity('${item.id}')" class="btn-action" title="Descargar" aria-label="Descargar">
             ${getIcon("download")}
           </button>
-          <button onclick="window.deleteSavedActivity('${item.id}')" class="btn-action" style="color:#b91c1c; border-color:#fecaca;" title="Eliminar">
+          <button onclick="window.deleteSavedActivity('${item.id}')" class="btn-action" style="color:#b91c1c; border-color:#fecaca;" title="Borrar" aria-label="Borrar">
             ${getIcon("trash")}
           </button>
         </div>
@@ -1737,11 +1733,11 @@ window.loadSavedActivity = function(id) {
 
   loadIntoPreview(found.htmlContent);
   dom.previewTitle.textContent = `${found.activityTitle}: ${found.topic}`;
-  dom.previewSubtitle.textContent = `Nivel: ${found.grade} â€¢ Guardado en tu biblioteca`;
+  dom.previewSubtitle.textContent = `${found.grade} · Guardada en Mis actividades`;
   
   switchTab("generator");
   dom.previewSection.scrollIntoView({ behavior: "smooth" });
-  showToast("Actividad cargada en el simulador.", "success");
+  showToast("Aquí está tu actividad.", "success");
 };
 
 window.downloadSavedActivity = function(id) {
@@ -1755,10 +1751,10 @@ window.downloadSavedActivity = function(id) {
 };
 
 window.deleteSavedActivity = function(id) {
-  if (confirm("¿Estás seguro de que deseas eliminar esta actividad de tu biblioteca?")) {
+  if (confirm("¿Quieres borrar esta actividad? No se puede deshacer.")) {
     deleteActivityFromHistory(id);
     renderSavedActivities();
-    showToast("Actividad eliminada.", "info");
+    showToast("Actividad borrada.", "info");
   }
 };
 
