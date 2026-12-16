@@ -46,6 +46,8 @@ app.use("/api", (req, res, next) => {
 // Archivos públicos de la página (no se exponen server.js, package.json, etc.).
 const raiz = __dirname;
 ["assets", "css", "js"].forEach(dir => app.use(`/${dir}`, express.static(path.join(raiz, dir))));
+app.get("/privacidad", (req, res) => res.sendFile(path.join(raiz, "legal", "privacidad.html")));
+app.get("/terminos", (req, res) => res.sendFile(path.join(raiz, "legal", "terminos.html")));
 ["manifest.json", "sw.js"].forEach(f => app.get(`/${f}`, (req, res) => res.sendFile(path.join(raiz, f))));
 
 app.get("/api/config", (req, res) => {
