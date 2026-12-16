@@ -38,6 +38,36 @@ REGLA SUPREMA DE GENERACIÓN Y DESARROLLO (ESTRICTA Y OBLIGATORIA):
 1. EL JUEGO INTERACTIVO ES LA MÁXIMA PRIORIDAD: Debes programar TODO el código JavaScript completo y 100% funcional del juego dentro de la etiqueta <script>. ESTÁ TERMINANTEMENTE PROHIBIDO omitir código, usar '// código aquí', '// implementar lógica más tarde', 'TODO', o dejar funciones a medias. El juego DEBE ser 100% interactivo y jugable desde el primer segundo (con eventos táctiles y de ratón, cuadrícula dinámica o cartas/elementos interactivos, validación de aciertos y errores, cronómetro, puntuación y modal o mensaje de felicitación al completar).
 2. FORMATO DE ENTREGA: Entrega ÚNICAMENTE el archivo HTML completo y autocontenido dentro de un solo bloque de código (\`\`\`html ... \`\`\`), sin texto conversacional previo ni explicaciones posteriores.`;
 
+function reglaPedagogica({ topic, grade, keywords }) {
+  return `
+
+REGLA PEDAGÓGICA CENTRAL: EL JUEGO ACTIVA SABERES PREVIOS (OBLIGATORIA, PRIORIDAD MÁXIMA)
+El recurso tiene dos momentos con propósitos distintos:
+1. EL JUEGO (zona-juego) va PRIMERO y sirve para ACTIVAR LOS SABERES PREVIOS: lo que el estudiante de ${grade} YA SABE por su vida diaria o por grados anteriores y que necesita para entender el tema nuevo "${topic}".
+   - El juego usa SOLO palabras, ideas y situaciones que el estudiante ya conoce: ${keywords}.
+   - ESTÁ PROHIBIDO que el juego use, muestre o pregunte los términos técnicos, definiciones o conceptos NUEVOS del tema "${topic}". Esos se aprenden después, en la lectura y el taller. Ejemplo: si el tema es "la célula", el juego NO usa "mitocondria" ni "membrana"; usa saberes previos como "ladrillo", "casa", "fábrica", "piel", "energía", "comida".
+   - El título y la instrucción del juego no adelantan el vocabulario nuevo.
+2. LA LECTURA (zona-lectura) empieza con un apartado "Lo que ya sabes" que retoma 3 o 4 saberes previos del juego y los conecta con el tema nuevo. Desde ahí presenta y explica los conceptos nuevos de "${topic}".
+3. EL TALLER trabaja los conceptos nuevos de la lectura.
+
+ADAPTACIÓN A LA EDAD (${grade}):
+- Transición a 3°: frases muy cortas, palabras de uso diario, instrucciones de una sola acción, botones y letras grandes (mínimo 20px en celular), poca lectura en el juego, sin cronómetro que presione (si hay tiempo, que sea solo informativo).
+- 4° a 7°: frases cortas, retos graduales, ejemplos cercanos (casa, barrio, colegio, naturaleza de Colombia).
+- 8° a 11°: lenguaje más preciso y retos de análisis, sin infantilizar.
+- Español de Colombia, trato de "tú", sin anglicismos innecesarios.
+
+SISTEMA DE PUNTOS (IGUAL EN TODOS LOS JUEGOS):
+- Marcador siempre visible: puntos, aciertos/total y progreso.
+- Cada acierto suma puntos; un error NO resta por debajo de 0 y muestra una pista amable (nunca mensajes que humillen).
+- Al terminar: de 1 a 5 estrellas según el porcentaje de aciertos, mensaje de felicitación acorde a la edad y botón "Jugar de nuevo" que reinicia todo (puntos, tiempo y tablero) sin recargar la página.
+- El juego debe poder terminarse: nunca quedar atascado, sin elementos imposibles de alcanzar.
+
+DISEÑO QUE NO PAREZCA HECHO CON IA:
+- PROHIBIDO: degradados morados o violetas, brillos o "glow", emojis usados como iconos, texto con degradado, etiquetas en mayúsculas con letras espaciadas, sombras exageradas, elementos que palpitan sin razón.
+- Usa una paleta sobria y coherente (por ejemplo azul marino #0A2540, azul #0088CC, verde #68B92E, naranja #F59E0B), fondos claros, buen contraste, espaciados consistentes y botones grandes y claros.
+- Íconos solo en SVG simples dibujados a mano en el código, del mismo estilo en todo el recurso.`;
+}
+
 const ACTIVITIES = [
   {
     id: "sopa-de-letras",
@@ -686,35 +716,35 @@ function downloadHtmlFile(fileName, htmlContent) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Cliente de conexiÃ³n con OpenRouter API para Peidagogos
+// Cliente de conexión con OpenRouter API para Peidagogos
 const OPENROUTER_MODELS = [
   {
     id: "deepseek/deepseek-chat",
     name: "DeepSeek V3 (Recomendado)",
-    badge: "Ultra EconÃ³mico y RÃ¡pido",
+    badge: "Ultra Económico y Rápido",
     cost: "~$0.001 USD / actividad",
-    description: "Excelente generaciÃ³n de cÃ³digo frontend, JavaScript y lÃ³gica educativa sin truncamiento."
+    description: "Excelente generación de código frontend, JavaScript y lógica educativa sin truncamiento."
   },
   {
     id: "google/gemini-2.0-flash-001",
     name: "Google Gemini 2.0 Flash",
-    badge: "MÃ¡xima Velocidad",
+    badge: "Máxima Velocidad",
     cost: "~$0.0014 USD / actividad",
-    description: "Ultra rÃ¡pido, contexto amplio y muy buena respuesta para estructuras HTML."
+    description: "Ultra rápido, contexto amplio y muy buena respuesta para estructuras HTML."
   },
   {
     id: "openai/gpt-4o-mini",
     name: "OpenAI GPT-4o Mini",
-    badge: "Alta PrecisiÃ³n",
+    badge: "Alta Precisión",
     cost: "~$0.002 USD / actividad",
-    description: "Gran seguimiento de instrucciones pedagÃ³gicas complejas y diseÃ±o visual."
+    description: "Gran seguimiento de instrucciones pedagógicas complejas y diseño visual."
   },
   {
     id: "meta-llama/llama-3.3-70b-instruct",
     name: "Meta Llama 3.3 70B",
-    badge: "CÃ³digo Abierto",
+    badge: "Código Abierto",
     cost: "~$0.002 USD / actividad",
-    description: "Gran capacidad didÃ¡ctica y estructuraciÃ³n de contenido teÃ³rico."
+    description: "Gran capacidad didáctica y estructuración de contenido teórico."
   }
 ];
 
@@ -794,7 +824,7 @@ async function generateActivityWithOpenRouter({
   onStatus
 }) {
   const effectiveKey = (apiKey || getStoredApiKey() || "").trim();
-  // 1. Intentar primero a travÃ©s del backend seguro de Render (/api/generate)
+  // 1. Intentar primero a través del backend seguro de Render (/api/generate)
   try {
     if (onStatus) onStatus("Conectando con el servidor Peidagogos...");
     const serverRes = await fetch("/api/generate", {
@@ -807,7 +837,7 @@ async function generateActivityWithOpenRouter({
       const data = await serverRes.json();
       if (data.html) {
         if (window.peiAuth && data.cupo) window.peiAuth.mostrarCupo(data.cupo);
-        if (onStatus) onStatus("Â¡Actividad lista!");
+        if (onStatus) onStatus("¡Actividad lista!");
         return data.html;
       }
     }
@@ -834,7 +864,7 @@ async function generateActivityWithOpenRouter({
   // 2. Modo Cliente Directo (si no hay servidor o para desarrollo local)
   // Fallback si se ejecuta en cliente directo
   if (!effectiveKey) {
-    throw new Error("No hay conexiÃ³n con el servidor ni clave configurada. Por favor recarga la pÃ¡gina o ingresa tu clave en ConfiguraciÃ³n.");
+    throw new Error("No hay conexión con el servidor ni clave configurada. Por favor recarga la página o ingresa tu clave en Configuración.");
   }
 
   if (onStatus) onStatus("Conectando con OpenRouter...");
@@ -853,13 +883,13 @@ async function generateActivityWithOpenRouter({
       messages: [
         {
           role: "system",
-          content: `Eres un desarrollador Frontend Senior y DiseÃ±ador Instruccional de clase mundial.
-Tu trabajo es generar un archivo HTML Ãºnico, completo y 100% funcional que integre HTML5, CSS3 y JavaScript vanilla embebidos.
+          content: `Eres un desarrollador Frontend Senior y Diseñador Instruccional de clase mundial.
+Tu trabajo es generar un archivo HTML único, completo y 100% funcional que integre HTML5, CSS3 y JavaScript vanilla embebidos.
 REGLAS SUPREMAS:
-1. No escribas NINGÃšN texto conversacional de saludo ni despedida.
-2. Devuelve EXCLUSIVAMENTE el cÃ³digo HTML dentro de un solo bloque \`\`\`html ... \`\`\` que comience con <!DOCTYPE html> y termine con </html>.
-3. No uses CDNs externos ni librerÃ­as externas (cero Google Fonts, cero FontAwesome, cero frameworks externos). Todo debe funcionar 100% OFFLINE.
-4. Programa todo el cÃ³digo JS completo, sin 'TODO' ni 'implementar mÃ¡s tarde'.`
+1. No escribas NINGÚN texto conversacional de saludo ni despedida.
+2. Devuelve EXCLUSIVAMENTE el código HTML dentro de un solo bloque \`\`\`html ... \`\`\` que comience con <!DOCTYPE html> y termine con </html>.
+3. No uses CDNs externos ni librerías externas (cero Google Fonts, cero FontAwesome, cero frameworks externos). Todo debe funcionar 100% OFFLINE.
+4. Programa todo el código JS completo, sin 'TODO' ni 'implementar más tarde'.`
         },
         {
           role: "user",
@@ -883,7 +913,7 @@ REGLAS SUPREMAS:
     throw new Error(errMessage);
   }
 
-  if (onStatus) onStatus("Generando cÃ³digo del juego y taller pedagÃ³gico...");
+  if (onStatus) onStatus("Generando código del juego y taller pedagógico...");
 
   // Procesamiento por Streaming (SSE)
   const reader = response.body.getReader();
@@ -919,16 +949,16 @@ REGLAS SUPREMAS:
 
   const cleanHtml = extractCleanHtml(accumulatedText);
   if (!cleanHtml || !cleanHtml.includes("<html")) {
-    throw new Error("La respuesta recibida no contiene una estructura HTML vÃ¡lida. Intenta nuevamente.");
+    throw new Error("La respuesta recibida no contiene una estructura HTML válida. Intenta nuevamente.");
   }
 
   return cleanHtml;
 }
 
-// FunciÃ³n asistida para que el maestro obtenga 10 palabras clave con 1 clic
+// Función asistida para que el maestro obtenga 10 palabras clave con 1 clic
 async function suggestKeywordsWithIA({ topic, grade, apiKey, model = "deepseek/deepseek-chat" }) {
   const effectiveKey = (apiKey || getStoredApiKey() || "").trim();
-  // 1. Intentar primero a travÃ©s del backend seguro de Render
+  // 1. Intentar primero a través del backend seguro de Render
   try {
     const serverRes = await fetch("/api/suggest-keywords", {
       method: "POST",
@@ -963,7 +993,7 @@ async function suggestKeywordsWithIA({ topic, grade, apiKey, model = "deepseek/d
   // 2. Modo Cliente Directo
   // Fallback a cliente directo si hay clave local
   if (!effectiveKey) {
-    throw new Error("Se requiere conexiÃ³n con el servidor o clave API de OpenRouter.");
+    throw new Error("Se requiere conexión con el servidor o clave API de OpenRouter.");
   }
 
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -980,11 +1010,11 @@ async function suggestKeywordsWithIA({ topic, grade, apiKey, model = "deepseek/d
       messages: [
         {
           role: "system",
-          content: "Eres un asistente pedagÃ³gico. Tu tarea es listar exactamente 10 palabras clave o conceptos cortos sobre el tema solicitado, adaptadas al grado indicado. Devuelve Ãºnicamente las 10 palabras separadas por comas, sin numeraciÃ³n ni comentarios."
+          content: "Eres un docente experto en saberes previos. Para el tema y grado indicados, lista exactamente 10 saberes previos: palabras o ideas cortas que el estudiante YA conoce por su vida diaria o por grados anteriores y que sirven de puente para entender el tema. NO incluyas los términos técnicos nuevos del tema. Devuelve únicamente las 10 palabras separadas por comas, sin numeración ni comentarios."
         },
         {
           role: "user",
-          content: `Tema: ${topic}. Grado: ${grade}. Dame exactamente 10 palabras o conceptos clave.`
+          content: `Tema: ${topic}. Grado: ${grade}. Dame exactamente 10 saberes previos.`
         }
       ]
     })
@@ -1004,7 +1034,7 @@ async function suggestKeywordsWithIA({ topic, grade, apiKey, model = "deepseek/d
 
 
 
-// Estado de la aplicaciÃ³n
+// Estado de la aplicación
 const state = {
   currentTab: "generator", // "generator", "catalog", "library", "settings"
   selectedCategory: "all",
@@ -1037,7 +1067,7 @@ function cacheDom() {
   dom.activitiesGrid = document.getElementById("activities-selector-grid");
   dom.selectedActivitySummary = document.getElementById("selected-activity-summary");
 
-  // Barra de progreso y generaciÃ³n
+  // Barra de progreso y generación
   dom.generatingModal = document.getElementById("generating-modal");
   dom.generatingElapsed = document.getElementById("generating-elapsed");
   dom.generatingEstimate = document.getElementById("generating-estimate");
@@ -1046,7 +1076,7 @@ function cacheDom() {
   dom.generatingText = document.getElementById("generating-text");
   dom.progressBar = document.getElementById("progress-bar");
 
-  // Simulador / PrevisualizaciÃ³n
+  // Simulador / Previsualización
   dom.previewSection = document.getElementById("preview-section");
   dom.previewFrame = document.getElementById("preview-iframe");
   dom.previewWrapper = document.getElementById("preview-wrapper");
@@ -1059,7 +1089,7 @@ function cacheDom() {
   dom.previewTitle = document.getElementById("preview-title");
   dom.previewSubtitle = document.getElementById("preview-subtitle");
 
-  // CatÃ¡logo completo
+  // Catálogo completo
   dom.catalogGrid = document.getElementById("catalog-grid");
   dom.categoryPills = document.getElementById("category-pills");
   dom.catalogSearch = document.getElementById("catalog-search");
@@ -1068,7 +1098,7 @@ function cacheDom() {
   dom.libraryGrid = document.getElementById("library-grid");
   dom.libraryEmpty = document.getElementById("library-empty");
 
-  // ConfiguraciÃ³n
+  // Configuración
 
 
   dom.modelSelect = document.getElementById("model-select");
@@ -1087,7 +1117,7 @@ function cacheDom() {
   dom.toastContainer = document.getElementById("toast-container");
 }
 
-// InicializaciÃ³n de la app
+// Inicialización de la app
 function initApp() {
   try { cacheDom(); } catch(e) { console.error("Error cacheDom:", e); }
   try { initApiStatus(); } catch(e) { console.error("Error initApiStatus:", e); }
@@ -1180,7 +1210,7 @@ function renderModelOptions() {
 }
 
 function attachEvents() {
-  // NavegaciÃ³n por pestaÃ±as
+  // Navegación por pestañas
   dom.navTabs.forEach(tab => {
     tab.addEventListener("click", () => {
       const target = tab.dataset.tab;
@@ -1219,7 +1249,7 @@ function attachEvents() {
     const key = getStoredApiKey();
 
     if (false) {
-      showToast("Por favor configura tu clave de OpenRouter en ConfiguraciÃ³n.", "warning");
+      showToast("Por favor configura tu clave de OpenRouter en Configuración.", "warning");
       switchTab("settings");
       return;
     }
@@ -1232,7 +1262,7 @@ function attachEvents() {
       `;
       const keywords = await suggestKeywordsWithIA({ topic, grade, model: getStoredModel() });
       dom.keywordsInput.value = keywords;
-      showToast("Â¡10 Palabras clave sugeridas con Ã©xito!", "success");
+      showToast("¡10 Palabras clave sugeridas con éxito!", "success");
     } catch (err) {
       showToast(err.message || "Error al sugerir palabras.", "error");
     } finally {
@@ -1244,7 +1274,7 @@ function attachEvents() {
     }
   });
 
-  // BotÃ³n principal Generar Actividad
+  // Botón principal Generar Actividad
   dom.generateBtn.addEventListener("click", handleGenerateActivity);
 
   // Controles del simulador
@@ -1257,13 +1287,13 @@ function attachEvents() {
     const actType = (state.currentActivityMetadata?.activityTypeId || "juego");
     const fileName = `Peidagogos_${actType}_${topicName}.html`;
     downloadHtmlFile(fileName, state.currentHtmlOutput);
-    showToast(`Archivo "${fileName}" descargado con Ã©xito.`, "success");
+    showToast(`Archivo "${fileName}" descargado con éxito.`, "success");
   });
 
   dom.copyHtmlBtn.addEventListener("click", () => {
     if (!state.currentHtmlOutput) return;
     navigator.clipboard.writeText(state.currentHtmlOutput).then(() => {
-      showToast("Â¡CÃ³digo HTML completo copiado al portapapeles!", "success");
+      showToast("¡Código HTML completo copiado al portapapeles!", "success");
     });
   });
 
@@ -1282,7 +1312,7 @@ function attachEvents() {
     }
   });
 
-  // Filtros del catÃ¡logo
+  // Filtros del catálogo
   dom.categoryPills.addEventListener("click", e => {
     const pill = e.target.closest(".cat-pill");
     if (pill) {
@@ -1298,14 +1328,14 @@ function attachEvents() {
     renderCatalog();
   });
 
-  // Guardar configuraciÃ³n
+  // Guardar configuración
   dom.saveSettingsBtn.addEventListener("click", () => {
     const model = dom.modelSelect.value;
     setStoredModel(model);
     showToast("Modelo pedagógico actualizado correctamente.", "success");
   });
 
-  // Pill del header abre configuraciÃ³n
+  // Pill del header abre configuración
   dom.apiStatusPill.addEventListener("click", () => switchTab("settings"));
 
   // Modal de prompt
@@ -1335,7 +1365,7 @@ function selectActivity(activityId) {
   const act = ACTIVITIES.find(a => a.id === activityId);
   if (!act) return;
 
-  // Sincronizar el menÃº desplegable si cambiÃ³ desde afuera
+  // Sincronizar el menú desplegable si cambió desde afuera
   if (dom.activitySelectDropdown && dom.activitySelectDropdown.value !== activityId) {
     dom.activitySelectDropdown.value = activityId;
   }
@@ -1360,7 +1390,7 @@ function selectActivity(activityId) {
     </div>
   `;
 
-  // Autocompletar instrucciÃ³n sugerida si estÃ¡ vacÃ­a
+  // Autocompletar instrucción sugerida si está vacía
   if (!dom.instructionInput.value || dom.instructionInput.dataset.autoFilled === "true") {
     dom.instructionInput.value = act.suggestedInstructions || "";
     dom.instructionInput.dataset.autoFilled = "true";
@@ -1458,7 +1488,7 @@ window.showPromptModal = function(activityId) {
   dom.promptModalCode.textContent = samplePrompt;
   dom.promptModalCopyBtn.onclick = () => {
     navigator.clipboard.writeText(samplePrompt).then(() => {
-      showToast("Â¡Prompt copiado al portapapeles!", "success");
+      showToast("¡Prompt copiado al portapapeles!", "success");
       closePromptModal();
     });
   };
@@ -1506,18 +1536,22 @@ async function handleGenerateActivity() {
 
   if (!state.selectedActivityId) state.selectedActivityId = 'sopa-de-letras';
   const act = ACTIVITIES.find(a => a.id === state.selectedActivityId);
-  if (!act) { showToast('Por favor selecciona un tipo de actividad del catÃ¡logo.', 'warning'); return; }
+  if (!act) { showToast('Por favor selecciona un tipo de actividad del catálogo.', 'warning'); return; }
 
   const compiledPrompt = act.buildPrompt({
     topic,
     grade,
-    keywords: keywords || "[Genera 10 conceptos acordes al tema y grado]",
+    keywords: keywords || "[Elige 10 saberes previos: palabras o ideas que el estudiante de este grado ya conoce y que sirven de puente hacia el tema, SIN usar el vocabulario nuevo del tema]",
     instruction: instruction || act.suggestedInstructions
+  }) + reglaPedagogica({
+    topic,
+    grade,
+    keywords: keywords || "los 10 saberes previos que elijas"
   });
 
   try {
     state.isGenerating = true;
-    updateGeneratingUI(true, "Iniciando conexiÃ³n con OpenRouter...");
+    updateGeneratingUI(true, "Iniciando conexión con OpenRouter...");
     
     let receivedHtml = "";
     receivedHtml = await generateActivityWithOpenRouter({
@@ -1571,11 +1605,11 @@ async function handleGenerateActivity() {
     
     // Desplazar vista hacia el simulador
     dom.previewSection.scrollIntoView({ behavior: "smooth" });
-    showToast("Â¡Actividad interactiva generada con Ã©xito!", "success");
+    showToast("¡Actividad interactiva generada con éxito!", "success");
 
   } catch (err) {
     console.error(err);
-    showToast(err.message || "Error durante la generaciÃ³n de la actividad.", "error");
+    showToast(err.message || "Error durante la generación de la actividad.", "error");
   } finally {
     state.isGenerating = false;
     updateGeneratingUI(false);
@@ -1619,7 +1653,7 @@ function updateGeneratingUI(isGenerating, message = "") {
 function loadIntoPreview(htmlContent) {
   dom.previewSection.classList.remove("hidden");
   
-  // Usar srcdoc para aislamiento seguro y ejecuciÃ³n perfecta
+  // Usar srcdoc para aislamiento seguro y ejecución perfecta
   dom.previewFrame.srcdoc = htmlContent;
 }
 
@@ -1721,7 +1755,7 @@ window.downloadSavedActivity = function(id) {
 };
 
 window.deleteSavedActivity = function(id) {
-  if (confirm("Â¿EstÃ¡s seguro de que deseas eliminar esta actividad de tu biblioteca?")) {
+  if (confirm("¿Estás seguro de que deseas eliminar esta actividad de tu biblioteca?")) {
     deleteActivityFromHistory(id);
     renderSavedActivities();
     showToast("Actividad eliminada.", "info");

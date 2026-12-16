@@ -163,7 +163,7 @@ app.post("/api/suggest-keywords", async (req, res) => {
       messages: [
         {
           role: "system",
-          content: "Eres un asistente pedagógico. Lista exactamente 10 palabras o conceptos clave relacionados con el tema y grado. Devuelve únicamente las 10 palabras separadas por comas, sin numeración ni comentarios."
+          content: "Eres un docente experto en saberes previos. Para el tema y grado indicados, lista exactamente 10 saberes previos: palabras o ideas cortas que el estudiante YA conoce por su vida diaria o por grados anteriores y que sirven de puente para entender el tema. NO incluyas los términos técnicos nuevos del tema. Devuelve únicamente las 10 palabras separadas por comas, sin numeración ni comentarios."
         },
         { role: "user", content: `Tema: ${topic}. Nivel: ${grade}.` }
       ]
