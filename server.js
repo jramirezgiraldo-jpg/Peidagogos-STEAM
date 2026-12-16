@@ -5,7 +5,10 @@ const app = express();
 const PORT = process.env.PORT || 10000;
 
 // Clave de IA: solo en las variables de entorno de Render, nunca en el código.
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "";
+const OPENROUTER_API_KEY = process.env.IA_KEY || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "";
+// Para pruebas con otro proveedor compatible (por ejemplo NVIDIA): IA_URL, IA_KEY e IA_MODELO.
+const IA_URL = process.env.IA_URL || "https://openrouter.ai/api/v1/chat/completions";
+const IA_MODELO = process.env.IA_MODELO || "";
 
 // Supabase (registro de docentes y cupos diarios). La URL y la clave "anon/publishable"
 // son públicas: también las usa el navegador.
@@ -111,7 +114,8 @@ async function exigirCupo(req, res, tipo) {
 }
 
 async function llamarIA({ model, temperature, messages, max_tokens }) {
-  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+  if (IA_MODELO) model = IA_MODELO;
+  const response = await fetch(IA_URL, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${OPENROUTER_API_KEY}`,
