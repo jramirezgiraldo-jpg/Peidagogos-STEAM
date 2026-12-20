@@ -2,9 +2,18 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Peidagogos · Crea juegos para tus clases</title>
-  <meta name="description" content="Crea actividades y juegos educativos interactivos en 1 solo archivo HTML autónomo para tus estudiantes.">
+  <meta name="description" content="Crea juegos educativos con IA para tus clases: escribe el tema, elige el grado y recibe una actividad interactiva con lectura y taller. Gratis para docentes.">
+  <link rel="canonical" href="https://peidagogos.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Peidagogos">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="Peidagogos · Crea juegos educativos con IA para tus clases">
+  <meta property="og:description" content="Escribe el tema, elige el grado y obtén un juego interactivo con lectura y taller, listo para tus estudiantes. Gratis para docentes.">
+  <meta property="og:url" content="https://peidagogos.org/">
+  <meta property="og:image" content="https://peidagogos.org/assets/icon-512.png">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/png" href="./assets/favicon.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -17,6 +26,7 @@
   <link rel="stylesheet" href="./css/portada.css?v=3">
 </head>
 <body class="pei-fuera">
+  <a href="#contenido-principal" class="pei-saltar">Saltar al contenido</a>
 
   <!-- PORTADA (visitantes sin cuenta) -->
   <div id="portada" class="pei-portada">
@@ -111,7 +121,7 @@
   </header>
 
   <!-- CONTENIDO DINÁMICO -->
-  <main class="main-content container">
+  <main id="contenido-principal" class="main-content container">
 
     <!-- PESTAÑA 1: GENERADOR PRINCIPAL -->
     <section id="tab-generator" class="tab-panel">
@@ -159,7 +169,7 @@
                 <span>Sugerir</span>
               </button>
             </div>
-            <input id="keywords-input" type="text" class="form-input" placeholder="Lo que tus estudiantes ya saben. Ej. para la célula: ladrillo, casa, fábrica, piel, energía… (o toca Sugerir)">
+            <input id="keywords-input" aria-label="Palabras clave o conceptos clave (opcional)" type="text" class="form-input" placeholder="Lo que tus estudiantes ya saben. Ej. para la célula: ladrillo, casa, fábrica, piel, energía… (o toca Sugerir)">
           </div>
 
           <div class="form-group form-full">
@@ -184,7 +194,7 @@
         </div>
 
         <div class="form-group" style="margin-bottom: 16px;">
-          <select id="activity-select-dropdown" class="form-select" style="font-size:16px; font-weight:600; padding:14px 18px; border:2px solid var(--primary); background:#fff; color:var(--slate-900);">
+          <select id="activity-select-dropdown" aria-label="Tipo de juego" class="form-select" style="font-size:16px; font-weight:600; padding:14px 18px; border:2px solid var(--primary); background:#fff; color:var(--slate-900);">
             <optgroup label="Juegos de palabras">
               <option value="sopa-de-letras" selected>Sopa de letras</option>
               <option value="crucigrama">Crucigrama</option>
@@ -300,7 +310,7 @@
             <h2 class="panel-title">Los 22 juegos</h2>
             <p class="panel-desc">Mira cómo es cada juego y crea uno con un clic.</p>
           </div>
-          <input id="catalog-search" type="text" class="form-input" style="width:260px; max-width:100%;" placeholder="Buscar un juego…">
+          <input id="catalog-search" aria-label="Buscar formato de juego" type="text" class="form-input" style="width:260px; max-width:100%;" placeholder="Buscar un juego…">
         </div>
 
         <div id="category-pills" class="catalog-filters">
@@ -413,7 +423,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3 id="prompt-modal-title" style="font-size:17px;">Instrucciones para la IA</h3>
-        <button id="prompt-modal-close-btn" style="background:none; border:none; color:white; cursor:pointer;">
+        <button id="prompt-modal-close-btn" aria-label="Cerrar" style="background:none; border:none; color:white; cursor:pointer;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>

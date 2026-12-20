@@ -51,6 +51,10 @@ app.use("/api", (req, res, next) => {
 // Archivos públicos de la página (no se exponen server.js, package.json, etc.).
 const raiz = __dirname;
 ["assets", "css", "js"].forEach(dir => app.use(`/${dir}`, express.static(path.join(raiz, dir))));
+app.get("/robots.txt", (req, res) => res.type("text/plain").send("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /a/\nSitemap: https://peidagogos.org/sitemap.xml\n"));
+app.get("/sitemap.xml", (req, res) => res.type("application/xml").send(
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  ["", "privacidad", "terminos"].map(p => `  <url><loc>https://peidagogos.org/${p}</loc></url>`).join("\n") + "\n</urlset>\n"));
 app.get("/privacidad", (req, res) => res.sendFile(path.join(raiz, "legal", "privacidad.html")));
 app.get("/terminos", (req, res) => res.sendFile(path.join(raiz, "legal", "terminos.html")));
 ["manifest.json", "sw.js"].forEach(f => app.get(`/${f}`, (req, res) => res.sendFile(path.join(raiz, f))));

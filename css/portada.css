@@ -252,3 +252,7 @@ body.pei-sin-registro .pei-aviso-preparando { display: block; }
 .pei-btn-proveedor:hover { background: var(--slate-50); border-color: var(--slate-400); }
 .pei-pie-chico { font-size: 13px; margin-top: 8px; }
 .pei-nota-botones { font-size: 14px; color: var(--slate-500); max-width: 18em; line-height: 1.4; }
+
+/* Enlace para saltar al contenido (teclado y lectores de pantalla) */
+.pei-saltar{position:absolute;left:-9999px;top:0;background:#0a2540;color:#fff;padding:10px 16px;z-index:10000;border-radius:0 0 10px 0;font-weight:700}
+.pei-saltar:focus{left:0}
