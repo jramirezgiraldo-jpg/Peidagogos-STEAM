@@ -341,7 +341,7 @@ app.get("/a/:codigo", async (req, res) => {
   if (r.error) return res.status(503).type("text").send("No se pudo abrir la actividad. Intenta de nuevo.");
   if (!r.data || !r.data.html) return noEncontrada();
   res.set({
-    "Content-Security-Policy": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:",
+    "Content-Security-Policy": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
