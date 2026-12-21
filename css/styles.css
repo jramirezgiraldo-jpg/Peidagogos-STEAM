@@ -708,6 +708,19 @@ svg {
   justify-content: space-between;
 }
 
+.catalog-thumb {
+  margin: -8px -8px 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+
+.catalog-thumb .mini-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Modales */
 .modal-overlay {
   position: fixed;

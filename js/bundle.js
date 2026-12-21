@@ -1473,6 +1473,7 @@ function renderCatalog() {
   dom.catalogGrid.innerHTML = list.map(act => `
     <div class="catalog-card">
       <div>
+        ${(window.MINIATURAS && window.MINIATURAS[act.id]) ? `<div class="catalog-thumb">${window.MINIATURAS[act.id]}</div>` : ""}
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <div class="card-icon" style="background:var(--primary-light); color:var(--primary); width:44px; height:44px; border-radius:10px;">
             ${getIcon(act.icon)}
