@@ -193,6 +193,8 @@ app.post("/api/generate", async (req, res) => {
     if (prompt.length > 60000) return res.status(400).json({ error: "La descripción es demasiado larga." });
     const cupo = await exigirCupo(req, res, "generar");
     if (!cupo) return;
+    // Lista blanca: cualquier otro valor se trata como el comportamiento por defecto.
+    const soloJuego = req.body.modo === "juego";
     const pedido = {
       model: elegirModelo(req.body.model),
       temperature: 0.3,
@@ -219,14 +221,14 @@ app.post("/api/generate", async (req, res) => {
 
     const inicio = Date.now();
     let clean = limpiar(await llamarIA(pedido));
-    let revision = validarHtml(clean);
+    let revision = validarHtml(clean, { soloJuego });
     // Si el archivo salió con fallos que se ven sin ejecutarlo, se pide una vez más (sin gastar otro cupo
     // del docente). Solo si queda tiempo: los servicios gratis cortan las respuestas muy largas.
     if (!revision.ok && Date.now() - inicio < TIEMPO_MAX_REINTENTO_MS) {
       console.warn("Actividad con fallos, se reintenta:", revision.problemas.join(" | "));
       try {
         const segundo = limpiar(await llamarIA(pedido));
-        const revision2 = validarHtml(segundo);
+        const revision2 = validarHtml(segundo, { soloJuego });
         if (revision2.problemas.length <= revision.problemas.length) { clean = segundo; revision = revision2; }
       } catch (e) {
         console.error("El reintento falló, se entrega el primero:", e.message);

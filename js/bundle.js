@@ -38,6 +38,20 @@ REGLA SUPREMA DE GENERACIÓN Y DESARROLLO (ESTRICTA Y OBLIGATORIA):
 1. EL JUEGO INTERACTIVO ES LA MÁXIMA PRIORIDAD: Debes programar TODO el código JavaScript completo y 100% funcional del juego dentro de la etiqueta <script>. ESTÁ TERMINANTEMENTE PROHIBIDO omitir código, usar '// código aquí', '// implementar lógica más tarde', 'TODO', o dejar funciones a medias. El juego DEBE ser 100% interactivo y jugable desde el primer segundo (con eventos táctiles y de ratón, cuadrícula dinámica o cartas/elementos interactivos, validación de aciertos y errores, cronómetro, puntuación y modal o mensaje de felicitación al completar).
 2. FORMATO DE ENTREGA: Entrega ÚNICAMENTE el archivo HTML completo y autocontenido dentro de un solo bloque de código (\`\`\`html ... \`\`\`), sin texto conversacional previo ni explicaciones posteriores.`;
 
+// "Solo el juego": reemplaza la fase de lectura y taller (sin tocar los requisitos técnicos que siguen)
+// y la regla pedagógica que habla de ellos.
+function quitarLecturaYTaller(prompt) {
+  const ini = prompt.indexOf("FASE 3: LECTURA TEÓRICA");
+  const fin = prompt.indexOf("REQUISITO TÉCNICO CRÍTICO 1");
+  let p = prompt;
+  if (ini !== -1 && fin > ini) {
+    p = prompt.slice(0, ini) + `SOLO EL JUEGO: genera únicamente el juego interactivo, dentro de <main><section id="zona-juego">. NO incluyas artículo de lectura, taller de repaso ni ninguna sección "zona-lectura".\n\n` + prompt.slice(fin);
+  }
+  const reg = p.indexOf("REGLA PEDAGÓGICA CENTRAL");
+  if (reg !== -1) p = p.slice(0, reg).trimEnd();
+  return p;
+}
+
 function reglaPedagogica({ topic, grade, keywords }) {
   return `
 
@@ -827,7 +841,7 @@ async function generateActivityWithOpenRouter({
     const serverRes = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(window.peiAuth ? await window.peiAuth.cabecera() : {}) },
-      body: JSON.stringify({ prompt, model })
+      body: JSON.stringify({ prompt, model, modo: (dom.modoSelect && dom.modoSelect.value) || "completo", momento: (dom.momentoSelect && dom.momentoSelect.value) || "final" })
     });
 
     if (serverRes.ok) {
@@ -1057,6 +1071,7 @@ function cacheDom() {
   dom.topicInput = document.getElementById("topic-input");
   dom.gradeSelect = document.getElementById("grade-select");
   dom.keywordsInput = document.getElementById("keywords-input");
+  dom.modoSelect = document.getElementById("modo-select");
   dom.instructionInput = document.getElementById("instruction-input");
   dom.suggestKeywordsBtn = document.getElementById("suggest-keywords-btn");
   dom.generateBtn = document.getElementById("generate-btn");
@@ -1534,7 +1549,8 @@ async function handleGenerateActivity() {
   const act = ACTIVITIES.find(a => a.id === state.selectedActivityId);
   if (!act) { showToast('Elige un juego.', 'warning'); return; }
 
-  const compiledPrompt = act.buildPrompt({
+  const modo = dom.modoSelect && dom.modoSelect.value === "juego" ? "juego" : "completo";
+  let compiledPrompt = act.buildPrompt({
     topic,
     grade,
     keywords: keywords || "[Elige 10 saberes previos: palabras o ideas que el estudiante de este grado ya conoce y que sirven de puente hacia el tema, SIN usar el vocabulario nuevo del tema]",
@@ -1544,6 +1560,7 @@ async function handleGenerateActivity() {
     grade,
     keywords: keywords || "los 10 saberes previos que elijas"
   });
+  if (modo === "juego") compiledPrompt = quitarLecturaYTaller(compiledPrompt);
 
   try {
     state.isGenerating = true;

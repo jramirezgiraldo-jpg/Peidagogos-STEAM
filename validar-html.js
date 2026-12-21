@@ -23,14 +23,14 @@ function nombresDefinidos(codigo) {
   return n;
 }
 
-function validarHtml(html) {
+function validarHtml(html, opciones = {}) {
   const problemas = [];
   const h = String(html || "");
   if (!/^\s*<!DOCTYPE html>/i.test(h)) problemas.push("no empieza con <!DOCTYPE html>");
   if (!/<\/html>\s*$/i.test(h)) problemas.push("el archivo está cortado (no cierra </html>)");
   const scripts = scriptsDe(h);
   if (!scripts.length) problemas.push("no tiene código <script>");
-  if (!/id=["']zona-lectura["']/i.test(h)) problemas.push("falta la zona de lectura");
+  if (!opciones.soloJuego && !/id=["']zona-lectura["']/i.test(h)) problemas.push("falta la zona de lectura");
 
   const codigo = scripts.join("\n");
   scripts.forEach((s, i) => {
