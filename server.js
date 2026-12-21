@@ -37,6 +37,25 @@ const ORIGENES_PERMITIDOS = [
 ];
 
 app.disable("x-powered-by");
+
+// Cabeceras de seguridad. La CSP completa va en modo "solo informar" (Report-Only): la vista
+// previa de las actividades es un iframe srcdoc que hereda la CSP de la página y una CSP estricta
+// podría romper juegos generados por la IA. Se activa la parte segura (frame-ancestors, object-src).
+// Se revisa la consola del navegador y, cuando no haya avisos, se pasa a Content-Security-Policy.
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+  });
+  if (!req.path.startsWith("/a/")) {
+    res.set("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'");
+    res.set("Content-Security-Policy-Report-Only",
+      `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ${SUPABASE_URL}; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'`);
+  }
+  next();
+});
 app.use(express.json({ limit: "200kb" }));
 
 app.use("/api", (req, res, next) => {
