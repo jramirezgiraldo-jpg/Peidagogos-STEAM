@@ -1299,9 +1299,13 @@ function attachEvents() {
   dom.openNewTabBtn.addEventListener("click", () => {
     if (!state.currentHtmlOutput) return;
     const newWindow = window.open();
-    newWindow.document.open();
-    newWindow.document.write(state.currentHtmlOutput);
-    newWindow.document.close();
+    if (!newWindow) return;
+    const marco = newWindow.document.createElement("iframe");
+    marco.setAttribute("sandbox", "allow-scripts allow-modals");
+    marco.srcdoc = state.currentHtmlOutput;
+    marco.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+    newWindow.document.body.style.margin = "0";
+    newWindow.document.body.appendChild(marco);
   });
 
   dom.refreshPreviewBtn.addEventListener("click", () => {
