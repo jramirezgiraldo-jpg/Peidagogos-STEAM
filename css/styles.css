@@ -872,3 +872,56 @@ svg {
     border-width: 8px;
   }
 }
+
+/* Juegos sugeridos (paso 2) */
+.btn-sugeridos {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-light);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.btn-sugeridos:hover { border-color: var(--slate-300); }
+.btn-sugeridos:focus-visible, .sug-usar:focus-visible { outline: 3px solid #0088CC; outline-offset: 2px; }
+.sugeridos-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--slate-50);
+  border-radius: var(--radius-md);
+}
+.sugeridos-panel .sug-intro { font-size: 14px; color: var(--slate-600); margin: 0 0 10px; }
+.sugeridos-panel ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sug-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.sug-item.elegido { border-color: #68B92E; }
+.sug-item .sug-texto { flex: 1; min-width: 0; }
+.sug-item h4 { font-size: 16px; color: var(--primary); margin: 0 0 2px; }
+.sug-item p { font-size: 14px; color: var(--slate-600); line-height: 1.45; margin: 0; }
+.sug-usar {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--primary);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .sug-item { flex-direction: column; }
+  .sug-usar { width: 100%; }
+}

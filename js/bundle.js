@@ -1542,6 +1542,17 @@ function attachEvents() {
     });
   }
 
+  // Juegos sugeridos según el tema y el grado (heurística local, sin IA)
+  const sugBtn = document.getElementById("sugeridos-btn");
+  const sugPanel = document.getElementById("sugeridos-panel");
+  if (sugBtn && sugPanel) {
+    sugBtn.addEventListener("click", mostrarSugeridos);
+    sugPanel.addEventListener("click", e => {
+      const b = e.target.closest(".sug-usar");
+      if (b) usarSugerido(b.dataset.id);
+    });
+  }
+
   // Selector de actividades en el generador (si existe)
   if (dom.activitiesGrid) {
     dom.activitiesGrid.addEventListener("click", e => {
@@ -1713,6 +1724,235 @@ function selectActivity(activityId) {
     dom.instructionInput.value = act.suggestedInstructions || "";
     dom.instructionInput.dataset.autoFilled = "true";
   }
+}
+
+// Juegos sugeridos: heurística local, sin IA ni servidor (cero costo).
+// Clasifica el tema por palabras clave (área) y el grado por banda, y propone 3 formatos con su justificación.
+function normalizarTexto(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+// Coincidencia por palabra completa (evita "arte" dentro de "parte" o "suma" dentro de "consumo").
+function hayPalabra(texto, patron) {
+  return new RegExp("(^|[^a-z0-9])(?:" + patron + ")(?=$|[^a-z0-9])").test(texto);
+}
+
+const SUG_AREAS = {
+  ingles: "ingles|english|verbs?|vocabulary|present simple|simple present|past simple|simple past|to be|phrasal verbs?",
+  matematicas: "matematicas?|fraccion\\w*|decimal\\w*|numeros?|suma\\w*|restas?|restar|multiplic\\w*|divisi\\w*|dividir|ecuacion\\w*|algebra\\w*|geometri\\w*|areas?|perimetros?|porcentajes?|operaciones|calculo\\w*|estadistica|probabilidad\\w*|angulos?|triangulos?|poligonos?|polinomio\\w*|potencia\\w*|potenciacion|radicacion|proporcion\\w*|razones y proporciones|dinero|monedas?|billetes?|medidas?|conjuntos?|plano cartesiano|enteros|racionales|funcion lineal|derivadas?|limites?|trigonometri\\w*|teorema de pitagoras",
+  lenguaje: "lenguaje|lengua castellana|espanol|ortografia|gramatica|sustantivos?|adjetivos?|verbos?|silabas?|acentuacion|tildes?|cuentos?|poesia|poemas?|fabulas?|mitos?|leyendas?|lectura|escritura|oraciones?|textos?|literatura|literari\\w*|signos de puntuacion|sinonimos?|antonimos?|letras?|vocales?|abecedario|alfabeto|comprension lectora|ensayos?|novelas?|genero lirico|genero narrativo",
+  ciencias: "ciencias naturales|celulas?|ciclo del agua|plantas?|animales|ecosistemas?|cuerpo humano|sistema (?:digestivo|respiratorio|circulatorio|nervioso|oseo|muscular|excretor|reproductor|inmune)|organos?|fotosintesis|tabla periodica|elementos quimicos|atomos?|moleculas?|materia|energia|fuerzas?|movimiento|electricidad|magnetismo|quimica|fisica|biologia|genetica|adn|reproduccion|seres vivos|estados de la materia|mezclas?|ecologia|sistema solar|planetas?|reacciones? quimicas?|enlaces? quimicos?|ondas?|sonido|luz|virus|bacterias?|nutricion|alimentacion|medio ambiente|reciclaje|mitosis|meiosis|metamorfosis|volcan\\w*|clima|cadena alimenticia|leyes de newton",
+  sociales: "ciencias sociales|historia|independencia|colonia\\w*|conquista|descubrimiento de america|revolucion\\w*|guerras?|siglos?|constitucion\\w*|democracia|gobierno|ramas del poder|derechos humanos|departamentos?|regiones naturales|geografia|mapas?|paises|continentes?|relieve|pisos termicos|economia|indigenas?|prehispanic\\w*|precolombin\\w*|civilizacion\\w*|mayas|aztecas|incas|muiscas|egipto|grecia|roma|edad media|renacimiento|bolivar|nueva granada|conflicto armado|municipios?|gran colombia|patria boba|frente nacional",
+  arte: "musica|musicales?|notas musicales|ritmos?|instrumentos?|piano|canto|danzas?|baile|artes?|artistic\\w*|pintura|dibujo|colores primarios|teatro|educacion fisica|deportes?|futbol|baloncesto|voleibol|atletismo|juegos tradicionales|calentamiento|motricidad|pentagrama|escala musical",
+  etica: "etica|valores|respeto|honestidad|convivencia|emociones?|sentimientos?|empatia|bullying|acoso escolar|religion|biblia|dios|parabolas?|sacramentos?|solidaridad|responsabilidad|tolerancia|autoestima|proyecto de vida|toma de decisiones|ciudadania|paz|cuidado de si"
+};
+const SUG_ORDEN_AREAS = ["matematicas", "ciencias", "sociales", "lenguaje", "arte", "etica"];
+const SUG_NOMBRE_AREA = { matematicas: "matemáticas", lenguaje: "lenguaje", ciencias: "ciencias naturales", sociales: "ciencias sociales", ingles: "inglés", arte: "artes y educación física", etica: "ética y religión", general: "tema general" };
+
+function areaDelTema(t) {
+  if (hayPalabra(t, SUG_AREAS.ingles)) return "ingles";
+  if (hayPalabra(t, "tabla periodica|elementos quimicos")) return "ciencias";
+  let mejor = "general", puntos = 0;
+  SUG_ORDEN_AREAS.forEach(a => {
+    const n = (t.match(new RegExp("(^|[^a-z0-9])(?:" + SUG_AREAS[a] + ")(?=$|[^a-z0-9])", "g")) || []).length;
+    if (n > puntos) { mejor = a; puntos = n; }
+  });
+  return mejor;
+}
+
+function bandaDelGrado(grado) {
+  const g = normalizarTexto(grado);
+  if (/dificultad|inclusion|adaptad/.test(g)) return "adaptada";
+  if (/transicion|preescolar/.test(g)) return "t2";
+  if (/superior|adulto|universi/.test(g)) return "m10";
+  const m = g.match(/(\d{1,2})\s*°/) || g.match(/grado\s*(\d{1,2})/);
+  const n = m ? parseInt(m[1], 10) : 6;
+  if (n <= 2) return "t2";
+  if (n <= 5) return "p35";
+  if (n <= 9) return "s69";
+  return "m10";
+}
+
+// Reglas por intención del tema (van primero). Cada una: patrón, área opcional, bandas opcionales y formatos con su razón.
+const SUG_REGLAS = [
+  { p: "tabla periodica|elementos quimicos", f: [
+    ["tap-and-sort", "Clasificar elementos en metales, no metales y gases nobles ayuda a comprender cómo está organizada la tabla."],
+    ["emparejar", "Unir cada símbolo químico con el nombre de su elemento afianza la nomenclatura básica."],
+    ["jeopardy", "El tablero por categorías (grupos, propiedades, símbolos) permite repasar un tema amplio por partes."]] },
+  { p: "fraccion\\w*|fraccionarios?", f: [
+    ["fracciones-visuales", "Pintar y reconocer partes de un todo construye el significado de la fracción antes del procedimiento."],
+    ["recta-numerica", "Ubicar fracciones en la recta desarrolla el sentido de orden y de magnitud."]] },
+  { p: "decimal\\w*|numeros? (?:enteros|negativos|naturales|racionales)|enteros|negativos|recta numerica|valor posicional|orden de los numeros", f: [
+    ["recta-numerica", "Ubicar números en la recta muestra su orden y su magnitud de forma visual."]] },
+  { p: "dinero|monedas?|billetes?|precios?|compras?|ventas?|tienda|presupuesto|ahorro|vueltas|cambio de dinero", f: [
+    ["problemas-tienda", "Comprar y dar cambio da sentido a las operaciones en una situación cotidiana."]] },
+  { p: "sumas?|sumar|adicion|restas?|restar|sustraccion|multiplic\\w*|divisi\\w*|dividir|tablas? de multiplicar|operaciones|calculo mental|potenciacion|radicacion|potencias", f: [
+    ["carrera-operaciones", "El cálculo mejora con práctica frecuente; los niveles permiten avanzar con retos graduales."],
+    ["problemas-tienda", "Sumar y restar con precios y cambio da sentido a las operaciones en una situación cotidiana."]] },
+  { p: "ecuacion\\w*|despeje|algebra\\w*|procedimientos?|factorizacion|productos notables", f: [
+    ["detective-errores", "Hallar el paso equivocado en un procedimiento resuelto obliga a comprender cada paso, no solo el resultado."]] },
+  { p: "independencia|historia|historic\\w*|siglos?|epocas?|cronolog\\w*|linea de tiempo|revolucion\\w*|conquista|colonia\\w*|guerras?|batallas?|edad media|prehispanic\\w*|precolombin\\w*|antigua|antiguos|frente nacional|gran colombia|patria boba", f: [
+    ["linea-tiempo", "Los hechos con fecha se comprenden mejor al ordenarlos: ver qué pasó antes y después ayuda a explicar causas y consecuencias."]] },
+  { p: "ciclos?|procesos?|pasos|etapas|fases|receta|metodo cientifico|digestion|fotosintesis|mitosis|meiosis|metamorfosis|germinacion|respiracion celular", f: [
+    ["ordenar-secuencia", "El tema es un proceso: ordenar sus etapas obliga a pensar qué ocurre primero y por qué."]] },
+  { p: "partes|celulas?|cuerpo humano|organos?|esqueleto|plantas?|flor|volcan\\w*|sistema solar|corazon|ojo|oido|dientes?|sistema (?:digestivo|respiratorio|circulatorio|nervioso|oseo|muscular)", f: [
+    ["etiquetar-diagrama", "Tiene partes que se pueden señalar en un dibujo: ubicarlas y nombrarlas fija el vocabulario en su contexto."]] },
+  { p: "clasificacion|tipos de|clases de|seres vivos|vertebrados|invertebrados|estados de la materia|reinos|alimentos|recursos naturales|sustantivos?|adjetivos?|mezclas?", f: [
+    ["tap-and-sort", "Agrupar por características ayuda a construir los criterios de clasificación propios del tema."]] },
+  { p: "ortografia|tildes?|acentuacion|signos de puntuacion|concordancia|gramatica|uso de la b y la v|uso de la c|mayusculas", f: [
+    ["detective-errores", "Buscar el error en un texto desarrolla la revisión y la autocorrección ortográfica y gramatical."]] },
+  { p: "argument\\w*|opinion|debates?|ensayos?|dilemas?|causas y consecuencias|pensamiento critico", f: [
+    ["argumentacion", "Elegir la razón mejor sustentada ejercita el pensamiento crítico y la argumentación."]] },
+  { p: "letras?|vocales?|silabas?|abecedario|alfabeto|lectoescritura|aprender a leer|primeras palabras", bandas: ["t2", "adaptada"], f: [
+    ["lectoescritura-desde-cero", "Trabaja sonidos, sílabas y trazo de letras, propios de la alfabetización inicial."]] },
+  { p: "musica|musicales?|notas musicales|ritmos?|piano|pentagrama|escala musical|instrumentos? musicales?|melodia", f: [
+    ["piano-interactivo", "Explorar las notas en un teclado hace concreta la teoría musical y permite escuchar lo que se aprende."]] },
+  { p: "vocabulario|palabras|terminos|conceptos clave|verbos?|sinonimos?|antonimos?", noArea: ["ingles"], f: [
+    ["crucigrama", "Relacionar cada término con su definición consolida el vocabulario nuevo."],
+    ["sopa-de-letras", "Buscar las palabras del tema ayuda a reconocer su escritura correcta."]] }
+];
+
+// Formatos por área (en orden de preferencia), con su razón.
+const SUG_POR_AREA = {
+  matematicas: [
+    ["carrera-operaciones", "La práctica de cálculo con niveles de dificultad creciente afianza los procedimientos del tema."],
+    ["detective-errores", "Revisar un procedimiento resuelto y encontrar el error desarrolla la comprensión y la autocorrección."],
+    ["escalera-preguntas", "Los problemas de dificultad creciente permiten ver hasta dónde llega cada estudiante."],
+    ["recta-numerica", "Representar cantidades en la recta apoya el sentido numérico."]],
+  lenguaje: [
+    ["completar-parrafo", "Completar un párrafo con la palabra adecuada trabaja la comprensión lectora y el vocabulario en contexto."],
+    ["rompecabezas-frases", "Ordenar palabras para formar oraciones fortalece la construcción de frases con sentido."],
+    ["crucigrama", "Relacionar términos con sus definiciones consolida el vocabulario del tema."],
+    ["detective-errores", "Buscar errores en un texto desarrolla la revisión y la autocorrección."],
+    ["mision-rescate", "Adivinar palabras letra por letra refuerza la ortografía de forma lúdica."]],
+  ingles: [
+    ["emparejar", "Unir cada palabra en inglés con su significado consolida el vocabulario nuevo."],
+    ["completar-parrafo", "Completar oraciones en inglés con la palabra adecuada trabaja la forma correcta en contexto."],
+    ["anagrama", "Ordenar letras para formar palabras en inglés refuerza su escritura correcta."],
+    ["concentrese", "La memoria con cartas repasa pares de palabras en inglés y español con poca lectura."]],
+  ciencias: [
+    ["etiquetar-diagrama", "Señalar las partes o etapas en un dibujo relaciona cada concepto con su lugar."],
+    ["mapa-conceptual-huecos", "Completar un mapa conceptual muestra cómo se relacionan los conceptos del tema."],
+    ["tap-and-sort", "Clasificar por características desarrolla criterios científicos de comparación."],
+    ["tarjetas-swipe", "Decidir si una afirmación es verdadera o falsa ayuda a detectar ideas erróneas frecuentes."],
+    ["ordenar-secuencia", "Ordenar etapas o pasos ayuda a comprender los procesos naturales."]],
+  sociales: [
+    ["linea-tiempo", "Ordenar hechos en el tiempo permite relacionar causas y consecuencias."],
+    ["mapa-conceptual-huecos", "Un mapa conceptual organiza actores, hechos y conceptos y muestra cómo se relacionan."],
+    ["argumentacion", "Analizar razones sobre hechos sociales e históricos desarrolla el pensamiento crítico."],
+    ["laberinto-decisiones", "Tomar decisiones en una historia con caminos ayuda a comprender las consecuencias de cada elección."],
+    ["jeopardy", "El tablero por categorías permite repasar un tema amplio por partes."]],
+  arte: [
+    ["ordenar-secuencia", "Ordenar los pasos de una técnica, una rutina o un calentamiento afianza el procedimiento."],
+    ["emparejar", "Unir conceptos con sus ejemplos (técnicas, artistas, movimientos o reglas) consolida el vocabulario del área."],
+    ["tarjetas-swipe", "Verdadero o falso con tarjetas repasa reglas y conceptos de forma rápida."],
+    ["concentrese", "La memoria con cartas repasa términos del área de forma lúdica."]],
+  etica: [
+    ["argumentacion", "Elegir la razón mejor sustentada ayuda a reflexionar sobre valores y decisiones."],
+    ["laberinto-decisiones", "Las historias con caminos permiten anticipar las consecuencias de cada decisión."],
+    ["tarjetas-swipe", "Decidir si una situación es correcta o no abre la conversación sobre normas y valores."],
+    ["tap-and-sort", "Clasificar actitudes y situaciones ayuda a reconocer comportamientos que favorecen la convivencia."]]
+};
+
+// Formatos generales por banda, para temas ambiguos o para completar las 3 sugerencias.
+const SUG_GENERALES = {
+  t2: [["concentrese", "La memoria con cartas usa poca lectura y mantiene la atención en las edades pequeñas."],
+       ["tap-and-sort", "Clasificar tocando y arrastrando es una actividad concreta, ideal para los primeros grados."],
+       ["emparejar", "Unir parejas es una tarea sencilla que permite repasar cualquier tema."]],
+  p35: [["escalera-preguntas", "Las preguntas de dificultad creciente y los comodines mantienen la motivación."],
+        ["emparejar", "Unir conceptos con sus definiciones o ejemplos sirve para casi cualquier tema."],
+        ["tarjetas-swipe", "Verdadero o falso con tarjetas detecta ideas erróneas de forma rápida."]],
+  s69: [["escalera-preguntas", "Las preguntas de dificultad creciente y los comodines mantienen la motivación."],
+        ["mapa-conceptual-huecos", "Completar un mapa conceptual muestra cómo se relacionan las ideas del tema."],
+        ["trivia-reloj", "La trivia contra reloj repasa muchos contenidos en poco tiempo."]],
+  m10: [["jeopardy", "El tablero por categorías permite repasar un tema amplio por partes."],
+        ["argumentacion", "Elegir la razón mejor sustentada desarrolla el pensamiento crítico."],
+        ["mapa-conceptual-huecos", "Completar un mapa conceptual exige relacionar las ideas, no solo recordarlas."]],
+  adaptada: [["lectoescritura-adaptada", "Ofrece sílabas de colores, regleta y lectura en voz alta para apoyar a quienes tienen dificultades lectoras."],
+             ["concentrese", "La memoria con cartas usa poca lectura y refuerza el vocabulario con repetición."],
+             ["emparejar", "Unir parejas es una tarea concreta, con poca carga de lectura."]]
+};
+
+// Formatos que no se sugieren en ciertas bandas (por lectura, escritura o cronómetro).
+const SUG_NO_BANDA = {
+  t2: ["carrera-operaciones", "trivia-reloj", "lluvia-conceptos", "crucigrama", "jeopardy", "escape-room", "criptograma", "argumentacion", "detective-errores", "mapa-conceptual-huecos", "laberinto-decisiones", "completar-parrafo", "ruleta-saber", "rompecabezas-frases", "mision-rescate", "anagrama"],
+  adaptada: ["carrera-operaciones", "trivia-reloj", "lluvia-conceptos", "jeopardy", "escape-room", "criptograma"],
+  m10: ["problemas-tienda", "fracciones-visuales"]
+};
+
+function formatoPermitido(id, banda, area, musica) {
+  if (!ACTIVITIES.some(a => a.id === id)) return false;
+  if ((SUG_NO_BANDA[banda] || []).includes(id)) return false;
+  if (id === "piano-interactivo") return musica;
+  if (id === "lectoescritura-desde-cero") return banda === "t2" || banda === "adaptada";
+  if (id === "lectoescritura-adaptada") return banda === "adaptada";
+  if (id === "problemas-tienda") return banda !== "s69" || area === "matematicas";
+  return true;
+}
+
+function sugerirJuegos(tema, grado) {
+  const t = normalizarTexto(tema);
+  const banda = bandaDelGrado(grado);
+  const area = areaDelTema(t);
+  const musica = hayPalabra(t, "musica|musicales?|notas musicales|ritmos?|piano|pentagrama|escala musical|instrumentos? musicales?|melodia");
+  const lista = [];
+  const agregar = ([id, razon]) => {
+    if (lista.length < 3 && !lista.some(s => s.id === id) && formatoPermitido(id, banda, area, musica)) lista.push({ id, razon });
+  };
+  if (banda === "adaptada") agregar(SUG_GENERALES.adaptada[0]);
+  SUG_REGLAS.forEach(r => {
+    if (r.bandas && !r.bandas.includes(banda)) return;
+    if (r.noArea && r.noArea.includes(area)) return;
+    if (hayPalabra(t, r.p)) r.f.forEach(agregar);
+  });
+  const ambiguo = lista.length === 0 && area === "general";
+  (SUG_POR_AREA[area] || []).forEach(agregar);
+  SUG_GENERALES[banda].forEach(agregar);
+  SUG_GENERALES.p35.forEach(agregar);
+  return { area, banda, ambiguo, lista };
+}
+
+function escaparHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function mostrarSugeridos() {
+  const panel = document.getElementById("sugeridos-panel");
+  const btn = document.getElementById("sugeridos-btn");
+  if (!panel || !btn) return;
+  const tema = dom.topicInput ? dom.topicInput.value.trim() : "";
+  panel.hidden = false;
+  btn.setAttribute("aria-expanded", "true");
+  if (!tema) {
+    panel.innerHTML = `<p class="sug-intro">Escribe primero el tema de la clase en el paso 1 para sugerirte juegos.</p>`;
+    if (dom.topicInput) dom.topicInput.focus();
+    return;
+  }
+  const gradoTexto = dom.gradeSelect && dom.gradeSelect.selectedOptions[0] ? dom.gradeSelect.selectedOptions[0].textContent.trim() : "";
+  const r = sugerirJuegos(tema, dom.gradeSelect ? dom.gradeSelect.value : "");
+  const intro = r.ambiguo
+    ? `No reconocimos el área de «${escaparHtml(tema)}». Estos juegos sirven para casi cualquier tema en ${escaparHtml(gradoTexto)}:`
+    : `Para «${escaparHtml(tema)}» (${SUG_NOMBRE_AREA[r.area]}, ${escaparHtml(gradoTexto)}) te sugerimos:`;
+  panel.innerHTML = `<p class="sug-intro">${intro}</p><ol>` + r.lista.map(s => {
+    const act = ACTIVITIES.find(a => a.id === s.id);
+    const elegido = state.selectedActivityId === s.id;
+    return `<li class="sug-item${elegido ? " elegido" : ""}" data-id="${s.id}">
+      <div class="sug-texto"><h4>${escaparHtml(act.title)}</h4><p>${escaparHtml(s.razon)}</p></div>
+      <button type="button" class="sug-usar" data-id="${s.id}" aria-label="Usar este juego: ${escaparHtml(act.title)}">${elegido ? "Elegido" : "Usar este"}</button>
+    </li>`;
+  }).join("") + `</ol>`;
+}
+
+function usarSugerido(id) {
+  selectActivity(id);
+  document.querySelectorAll("#sugeridos-panel .sug-item").forEach(li => {
+    const es = li.dataset.id === id;
+    li.classList.toggle("elegido", es);
+    const b = li.querySelector(".sug-usar");
+    if (b) b.textContent = es ? "Elegido" : "Usar este";
+  });
+  const act = ACTIVITIES.find(a => a.id === id);
+  if (act && typeof showToast === "function") showToast(`Elegiste ${act.title}.`, "success");
 }
 
 function renderActivitySelectors() {
