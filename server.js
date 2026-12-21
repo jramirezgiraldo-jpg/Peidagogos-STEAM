@@ -1,15 +1,14 @@
 const express = require("express");
 const path = require("path");
 const { validarHtml } = require("./validar-html");
+const { crearCadenaIA } = require("./ia-respaldos");
 
+const { rateLimit } = require("express-rate-limit");
 const app = express();
 const PORT = process.env.PORT || 10000;
 
 // Clave de IA: solo en las variables de entorno de Render, nunca en el código.
-const OPENROUTER_API_KEY = process.env.IA_KEY || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "";
-// Para pruebas con otro proveedor compatible (por ejemplo NVIDIA): IA_URL, IA_KEY e IA_MODELO.
-const IA_URL = process.env.IA_URL || "https://openrouter.ai/api/v1/chat/completions";
-const IA_MODELO = process.env.IA_MODELO || "";
+// Proveedor principal y respaldos: ver ia-respaldos.js y docs/ia-respaldos.md.
 
 // Supabase (registro de docentes y cupos diarios). La URL y la clave "anon/publishable"
 // son públicas: también las usa el navegador.
@@ -37,6 +36,38 @@ const ORIGENES_PERMITIDOS = [
 ];
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1); // Render pone un proxy delante: sin esto todos compartirían la misma IP
+
+// Límites por IP (gratis, en memoria). Holgados donde un salón comparte la IP del colegio.
+const limite = (windowMs, max) => rateLimit({
+  windowMs, limit: max, standardHeaders: "draft-7", legacyHeaders: false,
+  message: { error: "Demasiadas peticiones. Espera un momento e inténtalo de nuevo." }
+});
+app.use("/a/", limite(60 * 1000, 600));
+app.use("/api/mp/webhook", limite(60 * 1000, 300));
+app.use("/api/generate", limite(10 * 60 * 1000, 30));
+app.use("/api/suggest-keywords", limite(10 * 60 * 1000, 60));
+app.use("/api/suscribirse", limite(15 * 60 * 1000, 10));
+app.use("/api", limite(60 * 1000, 120));
+
+// Cabeceras de seguridad. La CSP completa va en modo "solo informar" (Report-Only): la vista
+// previa de las actividades es un iframe srcdoc que hereda la CSP de la página y una CSP estricta
+// podría romper juegos generados por la IA. Se activa la parte segura (frame-ancestors, object-src).
+// Se revisa la consola del navegador y, cuando no haya avisos, se pasa a Content-Security-Policy.
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+  });
+  if (!req.path.startsWith("/a/")) {
+    res.set("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'");
+    res.set("Content-Security-Policy-Report-Only",
+      `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ${SUPABASE_URL}; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'`);
+  }
+  next();
+});
 app.use(express.json({ limit: "200kb" }));
 
 app.use("/api", (req, res, next) => {
@@ -61,7 +92,7 @@ app.get("/terminos", (req, res) => res.sendFile(path.join(raiz, "legal", "termin
 
 app.get("/api/config", (req, res) => {
   res.json({
-    hasServerKey: Boolean(OPENROUTER_API_KEY.trim()),
+    hasServerKey: cadenaIA.hayIA(),
     defaultModel: MODELO_POR_DEFECTO,
     supabaseUrl: SUPABASE_URL,
     supabaseAnonKey: SUPABASE_ANON_KEY,
@@ -75,7 +106,38 @@ const MENSAJES_LIMITE = {
   sin_sesion: () => "Tu sesión terminó. Vuelve a entrar con tu cuenta."
 };
 
-// Exige una cuenta y descuenta un cupo del día. Responde al navegador si no se puede.
+// Llama a una función de cupo en Supabase con el token del docente.
+function rpcCupo(fn, token, tipo) {
+  return fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ tipo })
+  });
+}
+let avisoSinLectura = false;
+
+// Interpreta la respuesta de cupo: devuelve el cupo si hay, o responde al navegador y devuelve null.
+async function leerCupo(r, res, fn) {
+  if (r.status === 401 || r.status === 403) {
+    res.status(401).json({ error: MENSAJES_LIMITE.sin_sesion(), codigo: "sin_sesion" });
+    return null;
+  }
+  if (!r.ok) {
+    console.error(`${fn} falló:`, r.status, await r.text().catch(() => ""));
+    res.status(503).json({ error: "No se pudo verificar tu cupo. Intenta de nuevo en un momento." });
+    return null;
+  }
+  const cupo = await r.json();
+  if (!cupo.ok) {
+    const msg = (MENSAJES_LIMITE[cupo.motivo] || (() => "No se pudo usar la IA."))(cupo.limite);
+    res.status(cupo.motivo === "sin_sesion" ? 401 : 429).json({ error: msg, codigo: cupo.motivo });
+    return null;
+  }
+  return cupo;
+}
+
+// Exige una cuenta y comprueba que haya cupo SIN descontarlo. El descuento se hace con confirmarCupo
+// cuando la IA ya respondió bien. Si Supabase aún no tiene cupo_disponible, se descuenta antes (modo anterior).
 async function exigirCupo(req, res, tipo) {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     res.status(503).json({ error: "El registro de docentes aún no está configurado en el servidor." });
@@ -88,86 +150,46 @@ async function exigirCupo(req, res, tipo) {
   }
   let r;
   try {
-    r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consumir_cupo`, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ tipo })
-    });
+    r = await rpcCupo("cupo_disponible", token, tipo);
+    if (r.status === 404) {
+      if (!avisoSinLectura) { avisoSinLectura = true; console.warn("Falta cupo_disponible en Supabase (supabase/cupo_lectura.sql): se descuenta el cupo antes de la IA."); }
+      r = await rpcCupo("consumir_cupo", token, tipo);
+      const cupo = await leerCupo(r, res, "consumir_cupo");
+      return cupo ? { token, tipo, cupo, descontado: true } : null;
+    }
   } catch (e) {
     res.status(503).json({ error: "No se pudo verificar tu cuenta. Intenta de nuevo en un momento." });
     return null;
   }
-  if (r.status === 401 || r.status === 403) {
-    res.status(401).json({ error: MENSAJES_LIMITE.sin_sesion(), codigo: "sin_sesion" });
-    return null;
-  }
-  if (!r.ok) {
-    console.error("consumir_cupo falló:", r.status, await r.text().catch(() => ""));
+  const cupo = await leerCupo(r, res, "cupo_disponible");
+  return cupo ? { token, tipo, cupo, descontado: false } : null;
+}
+
+// Descuenta el cupo (atómico) tras una respuesta buena de la IA. Si ya no hay (peticiones simultáneas),
+// responde el límite y devuelve null para no entregar el resultado.
+async function confirmarCupo(ctx, res) {
+  if (ctx.descontado) return ctx.cupo;
+  let r;
+  try {
+    r = await rpcCupo("consumir_cupo", ctx.token, ctx.tipo);
+  } catch (e) {
     res.status(503).json({ error: "No se pudo verificar tu cupo. Intenta de nuevo en un momento." });
     return null;
   }
-  const cupo = await r.json();
-  if (!cupo.ok) {
-    const msg = (MENSAJES_LIMITE[cupo.motivo] || (() => "No se pudo usar la IA."))(cupo.limite);
-    res.status(cupo.motivo === "sin_sesion" ? 401 : 429).json({ error: msg, codigo: cupo.motivo });
-    return null;
-  }
-  return cupo; // { ok, usado, limite }
+  return leerCupo(r, res, "consumir_cupo");
 }
 
 const FORMATOS_ESTRUCTURA_PROPIA = ["piano-interactivo", "lectoescritura-adaptada", "lectoescritura-desde-cero"];
 
-const ESPERAS_REINTENTO_MS = [2000, 5000]; // solo ante 502/503/504 del proveedor de IA
-const dormir = ms => new Promise(r => setTimeout(r, ms));
-
-async function llamarIA({ model, temperature, messages, max_tokens }) {
-  if (IA_MODELO) model = IA_MODELO;
-  const t0 = Date.now();
-  let response;
-  for (let intento = 0; ; intento++) {
-    response = await fetch(IA_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-        "HTTP-Referer": "https://peidagogos.org",
-        "X-Title": "Peidagogos STEAM",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ model, temperature, max_tokens, messages })
-    });
-    const transitorio = [502, 503, 504].includes(response.status);
-    if (!transitorio || intento >= ESPERAS_REINTENTO_MS.length) break;
-    if (Date.now() - t0 + ESPERAS_REINTENTO_MS[intento] >= TIEMPO_MAX_REINTENTO_MS) break;
-    console.warn("IA respondió", response.status, "- se reintenta en", ESPERAS_REINTENTO_MS[intento], "ms");
-    await dormir(ESPERAS_REINTENTO_MS[intento]);
-  }
-  if (!response.ok) {
-    let errText = await response.text();
-    try {
-      const errObj = JSON.parse(errText);
-      if (errObj?.error?.message) errText = errObj.error.message;
-    } catch (_) {}
-    console.error("OpenRouter respondió", response.status, errText);
-    const err = new Error(response.status === 429
-      ? "La IA está muy ocupada en este momento. Intenta de nuevo en un minuto."
-      : "La IA no pudo crear la actividad en este momento. Intenta de nuevo más tarde.");
-    err.status = 502; // nunca 401: el navegador lo tomaría como sesión vencida
-    throw err;
-  }
-  const data = await response.json();
-  return data.choices?.[0]?.message?.content || "";
-}
+const cadenaIA = crearCadenaIA();
+const llamarIA = (pedido, opts) => cadenaIA.llamar(pedido, opts);
 
 function elegirModelo(m) {
   return MODELOS_PERMITIDOS.includes(m) ? m : MODELO_POR_DEFECTO;
 }
 
 function sinClaveIA(res) {
-  if (OPENROUTER_API_KEY.trim()) return false;
+  if (cadenaIA.hayIA()) return false;
   res.status(503).json({ error: "La IA no está configurada en el servidor." });
   return true;
 }
@@ -178,8 +200,8 @@ app.post("/api/suggest-keywords", async (req, res) => {
     const topic = String(req.body.topic || "").slice(0, 300);
     const grade = String(req.body.grade || "").slice(0, 120);
     if (!topic.trim()) return res.status(400).json({ error: "Escribe primero el tema." });
-    const cupo = await exigirCupo(req, res, "sugerir");
-    if (!cupo) return;
+    const ctx = await exigirCupo(req, res, "sugerir");
+    if (!ctx) return;
     const text = await llamarIA({
       model: elegirModelo(req.body.model),
       temperature: 0.5,
@@ -192,10 +214,12 @@ app.post("/api/suggest-keywords", async (req, res) => {
         { role: "user", content: `Tema: ${topic}. Nivel: ${grade}.` }
       ]
     });
+    const cupo = await confirmarCupo(ctx, res);
+    if (!cupo) return;
     res.json({ keywords: text.trim(), cupo });
   } catch (error) {
     console.error("Error en suggest-keywords:", error);
-    res.status(error.status || 500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.status ? error.message : "No se pudo completar la solicitud. Inténtalo de nuevo." });
   }
 });
 
@@ -205,8 +229,8 @@ app.post("/api/generate", async (req, res) => {
     const prompt = String(req.body.prompt || "");
     if (!prompt.trim()) return res.status(400).json({ error: "Falta la descripción de la actividad." });
     if (prompt.length > 60000) return res.status(400).json({ error: "La descripción es demasiado larga." });
-    const cupo = await exigirCupo(req, res, "generar");
-    if (!cupo) return;
+    const ctx = await exigirCupo(req, res, "generar");
+    if (!ctx) return;
     // Lista blanca: cualquier otro valor se trata como el comportamiento por defecto.
     // Los formatos con fases propias (piano y lectoescritura) ignoran "solo el juego" (lista blanca de ids).
     const soloJuego = req.body.modo === "juego" && !FORMATOS_ESTRUCTURA_PROPIA.includes(String(req.body.formato || ""));
@@ -239,14 +263,15 @@ app.post("/api/generate", async (req, res) => {
     };
 
     const inicio = Date.now();
-    let clean = limpiar(await llamarIA(pedido));
+    const primero = await cadenaIA.llamarDetalle(pedido);
+    let clean = limpiar(primero.texto);
     let revision = validarHtml(clean, { soloJuego });
     // Si el archivo salió con fallos que se ven sin ejecutarlo, se pide una vez más (sin gastar otro cupo
     // del docente). Solo si queda tiempo: los servicios gratis cortan las respuestas muy largas.
     if (!revision.ok && Date.now() - inicio < TIEMPO_MAX_REINTENTO_MS) {
       console.warn("Actividad con fallos, se reintenta:", revision.problemas.join(" | "));
       try {
-        const segundo = limpiar(await llamarIA(pedido));
+        const segundo = limpiar(await llamarIA(pedido, { evitar: primero.proveedor }));
         const revision2 = validarHtml(segundo, { soloJuego });
         if (revision2.problemas.length <= revision.problemas.length) { clean = segundo; revision = revision2; }
       } catch (e) {
@@ -255,10 +280,12 @@ app.post("/api/generate", async (req, res) => {
     }
     if (!revision.ok) console.warn("Se entrega una actividad con avisos:", revision.problemas.join(" | "));
 
+    const cupo = await confirmarCupo(ctx, res);
+    if (!cupo) return;
     res.json({ html: clean, cupo, revisada: revision.ok });
   } catch (error) {
     console.error("Error en generate:", error);
-    res.status(error.status || 500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.status ? error.message : "No se pudo completar la solicitud. Inténtalo de nuevo." });
   }
 });
 
@@ -343,7 +370,7 @@ app.get("/a/:codigo", async (req, res) => {
   if (r.error) return res.status(503).type("text").send("No se pudo abrir la actividad. Intenta de nuevo.");
   if (!r.data || !r.data.html) return noEncontrada();
   res.set({
-    "Content-Security-Policy": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:",
+    "Content-Security-Policy": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",

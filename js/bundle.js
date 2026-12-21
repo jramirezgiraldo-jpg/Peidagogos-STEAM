@@ -973,6 +973,10 @@ const ICONS = {
   scale: `<svg ${svgAttr}><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 006 0L5 7zm14 0l-3 7a3 3 0 006 0l-3-7z"/></svg>`
 };
 
+function escaparHtml(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function getIcon(name) {
   return ICONS[name] || ICONS["grid"];
 }
@@ -1632,9 +1636,13 @@ function attachEvents() {
   dom.openNewTabBtn.addEventListener("click", () => {
     if (!state.currentHtmlOutput) return;
     const newWindow = window.open();
-    newWindow.document.open();
-    newWindow.document.write(state.currentHtmlOutput);
-    newWindow.document.close();
+    if (!newWindow) return;
+    const marco = newWindow.document.createElement("iframe");
+    marco.setAttribute("sandbox", "allow-scripts allow-modals");
+    marco.srcdoc = state.currentHtmlOutput;
+    marco.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+    newWindow.document.body.style.margin = "0";
+    newWindow.document.body.appendChild(marco);
   });
 
   dom.refreshPreviewBtn.addEventListener("click", () => {
@@ -2267,8 +2275,8 @@ function renderSavedActivities() {
             </div>
             <span style="font-size:11px; color:var(--slate-400);">${dateFormatted}</span>
           </div>
-          <span class="card-badge" style="background:#eaf5e0; color:#3a6b18; padding:3px 10px; border-radius:6px; font-size:12px;">${item.activityTitle}</span>
-          <h4 style="font-size:19px; color:var(--primary); margin-top:8px; margin-bottom:4px;">${item.topic}</h4>
+          <span class="card-badge" style="background:#eaf5e0; color:#3a6b18; padding:3px 10px; border-radius:6px; font-size:12px;">${escaparHtml(item.activityTitle)}</span>
+          <h4 style="font-size:19px; color:var(--primary); margin-top:8px; margin-bottom:4px;">${escaparHtml(item.topic)}</h4>
           <p style="font-size:13px; color:var(--slate-500); margin-bottom:16px;">${item.grade}</p>
         </div>
 
