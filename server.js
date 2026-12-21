@@ -384,7 +384,7 @@ app.get("/a/:codigo", async (req, res) => {
 // (para activar el plan), MP_PRECIO_COP (precio mensual en pesos). Con credenciales de PRUEBA no se cobra nada.
 const MP_URL = process.env.MP_URL || "https://api.mercadopago.com";
 const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN || "";
-const MP_PRECIO_COP = Number(process.env.MP_PRECIO_COP || 40000);
+const MP_PRECIO_COP = Number(process.env.MP_PRECIO_COP || 20000);
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || "";
 const SITIO = process.env.SITIO_URL || "https://peidagogos.org";
 const DIAS_POR_PAGO = 33; // un mes + unos días de margen si el cobro se demora

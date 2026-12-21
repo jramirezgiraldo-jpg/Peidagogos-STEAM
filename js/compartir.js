@@ -76,7 +76,7 @@
       <h3>Compartir con la clase es del Plan Pro</h3>
       <p>Con el Plan Pro generas un <b>QR propio para cada actividad</b>. Todos tus estudiantes con acceso a internet pueden entrar a la misma actividad al mismo tiempo desde su celular, solo con escanear el código; no instalan nada ni crean cuenta.</p>
       <p style="color:#64748b">Estadísticas en vivo: en desarrollo.</p>
-      <p><b>10 dólares al mes</b>. Mientras tanto puedes descargar tu actividad y compartir el archivo.</p>
+      <p><b>20.000 COP al mes</b>. Mientras tanto puedes descargar tu actividad y compartir el archivo.</p>
       <div class="pei-share-row"><button class="pei-share-btn" id="pei-share-ok">Ver el Plan Pro</button><button class="pei-share-btn sec" id="pei-share-no">Ahora no</button></div>`);
     c.querySelector("#pei-share-no").addEventListener("click", cerrar);
     c.querySelector("#pei-share-ok").addEventListener("click", () => { cerrar(); window.peiPlanes && window.peiPlanes.abrir(); });

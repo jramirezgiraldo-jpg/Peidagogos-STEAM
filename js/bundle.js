@@ -2008,6 +2008,10 @@ function renderCatalog() {
     );
   }
 
+  if (!list.length) {
+    dom.catalogGrid.innerHTML = '<p role="status" style="grid-column:1/-1; text-align:center; padding:40px 16px; color:var(--slate-500); font-size:16px;">No encontramos juegos con esa búsqueda. Prueba con otra palabra o elige otra categoría.</p>';
+    return;
+  }
   dom.catalogGrid.innerHTML = list.map(act => `
     <div class="catalog-card">
       <div>
