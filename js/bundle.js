@@ -653,6 +653,10 @@ const ICONS = {
   trash: `<svg ${svgAttr}><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`
 };
 
+function escaparHtml(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function getIcon(name) {
   return ICONS[name] || ICONS["grid"];
 }
@@ -1299,9 +1303,13 @@ function attachEvents() {
   dom.openNewTabBtn.addEventListener("click", () => {
     if (!state.currentHtmlOutput) return;
     const newWindow = window.open();
-    newWindow.document.open();
-    newWindow.document.write(state.currentHtmlOutput);
-    newWindow.document.close();
+    if (!newWindow) return;
+    const marco = newWindow.document.createElement("iframe");
+    marco.setAttribute("sandbox", "allow-scripts allow-modals");
+    marco.srcdoc = state.currentHtmlOutput;
+    marco.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+    newWindow.document.body.style.margin = "0";
+    newWindow.document.body.appendChild(marco);
   });
 
   dom.refreshPreviewBtn.addEventListener("click", () => {
@@ -1696,8 +1704,8 @@ function renderSavedActivities() {
             </div>
             <span style="font-size:11px; color:var(--slate-400);">${dateFormatted}</span>
           </div>
-          <span class="card-badge" style="background:#eaf5e0; color:#3a6b18; padding:3px 10px; border-radius:6px; font-size:12px;">${item.activityTitle}</span>
-          <h4 style="font-size:19px; color:var(--primary); margin-top:8px; margin-bottom:4px;">${item.topic}</h4>
+          <span class="card-badge" style="background:#eaf5e0; color:#3a6b18; padding:3px 10px; border-radius:6px; font-size:12px;">${escaparHtml(item.activityTitle)}</span>
+          <h4 style="font-size:19px; color:var(--primary); margin-top:8px; margin-bottom:4px;">${escaparHtml(item.topic)}</h4>
           <p style="font-size:13px; color:var(--slate-500); margin-bottom:16px;">${item.grade}</p>
         </div>
 

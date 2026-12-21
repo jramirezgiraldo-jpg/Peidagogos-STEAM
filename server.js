@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const { validarHtml } = require("./validar-html");
 
+const { rateLimit } = require("express-rate-limit");
 const app = express();
 const PORT = process.env.PORT || 10000;
 
@@ -37,6 +38,38 @@ const ORIGENES_PERMITIDOS = [
 ];
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1); // Render pone un proxy delante: sin esto todos compartirían la misma IP
+
+// Límites por IP (gratis, en memoria). Holgados donde un salón comparte la IP del colegio.
+const limite = (windowMs, max) => rateLimit({
+  windowMs, limit: max, standardHeaders: "draft-7", legacyHeaders: false,
+  message: { error: "Demasiadas peticiones. Espera un momento e inténtalo de nuevo." }
+});
+app.use("/a/", limite(60 * 1000, 600));
+app.use("/api/mp/webhook", limite(60 * 1000, 300));
+app.use("/api/generate", limite(10 * 60 * 1000, 30));
+app.use("/api/suggest-keywords", limite(10 * 60 * 1000, 60));
+app.use("/api/suscribirse", limite(15 * 60 * 1000, 10));
+app.use("/api", limite(60 * 1000, 120));
+
+// Cabeceras de seguridad. La CSP completa va en modo "solo informar" (Report-Only): la vista
+// previa de las actividades es un iframe srcdoc que hereda la CSP de la página y una CSP estricta
+// podría romper juegos generados por la IA. Se activa la parte segura (frame-ancestors, object-src).
+// Se revisa la consola del navegador y, cuando no haya avisos, se pasa a Content-Security-Policy.
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+  });
+  if (!req.path.startsWith("/a/")) {
+    res.set("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'");
+    res.set("Content-Security-Policy-Report-Only",
+      `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ${SUPABASE_URL}; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'`);
+  }
+  next();
+});
 app.use(express.json({ limit: "200kb" }));
 
 app.use("/api", (req, res, next) => {
@@ -212,7 +245,7 @@ app.post("/api/suggest-keywords", async (req, res) => {
     res.json({ keywords: text.trim(), cupo });
   } catch (error) {
     console.error("Error en suggest-keywords:", error);
-    res.status(error.status || 500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.status ? error.message : "No se pudo completar la solicitud. Inténtalo de nuevo." });
   }
 });
 
@@ -270,7 +303,7 @@ app.post("/api/generate", async (req, res) => {
     res.json({ html: clean, cupo, revisada: revision.ok });
   } catch (error) {
     console.error("Error en generate:", error);
-    res.status(error.status || 500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.status ? error.message : "No se pudo completar la solicitud. Inténtalo de nuevo." });
   }
 });
 
@@ -355,7 +388,7 @@ app.get("/a/:codigo", async (req, res) => {
   if (r.error) return res.status(503).type("text").send("No se pudo abrir la actividad. Intenta de nuevo.");
   if (!r.data || !r.data.html) return noEncontrada();
   res.set({
-    "Content-Security-Policy": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:",
+    "Content-Security-Policy": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
