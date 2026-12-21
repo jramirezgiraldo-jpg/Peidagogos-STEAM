@@ -10,3 +10,7 @@ desktop.ini
 
 # Librerias instaladas
 node_modules/
+
+# Secretos y configuracion local
+.env*
+.claude/settings.local.json
