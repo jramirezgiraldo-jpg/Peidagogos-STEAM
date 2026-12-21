@@ -214,7 +214,7 @@ app.post("/api/suggest-keywords", async (req, res) => {
     res.json({ keywords: text.trim(), cupo });
   } catch (error) {
     console.error("Error en suggest-keywords:", error);
-    res.status(error.status || 500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.status ? error.message : "No se pudo completar la solicitud. Inténtalo de nuevo." });
   }
 });
 
@@ -270,7 +270,7 @@ app.post("/api/generate", async (req, res) => {
     res.json({ html: clean, cupo, revisada: revision.ok });
   } catch (error) {
     console.error("Error en generate:", error);
-    res.status(error.status || 500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.status ? error.message : "No se pudo completar la solicitud. Inténtalo de nuevo." });
   }
 });
 
