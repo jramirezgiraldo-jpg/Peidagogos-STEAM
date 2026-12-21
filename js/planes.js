@@ -92,7 +92,7 @@
       <h3>Planes de Peidagogos</h3>
       <div class="pei-plan-cols">
         <div class="pei-plan-col"><h4>Gratis</h4><div class="pei-plan-precio">$0</div>
-          <ul><li>Crea actividades con IA cada día</li><li>22 juegos educativos</li><li>Descarga tu actividad</li></ul></div>
+          <ul><li>Crea actividades con IA cada día</li><li>32 juegos educativos</li><li>Descarga tu actividad</li></ul></div>
         <div class="pei-plan-col pro"><h4>Plan Pro</h4>
           <div class="pei-plan-precio">${precio ? precio + " <small>COP al mes (≈ 10 USD)</small>" : "10 USD <small>al mes</small>"}</div>
           <ul><li><b>QR y enlace para compartir cada actividad con tu clase</b></li><li>Muchas más actividades al día</li><li>Cancelas cuando quieras</li></ul>

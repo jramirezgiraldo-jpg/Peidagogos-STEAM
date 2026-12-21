@@ -1,4 +1,4 @@
-/* Miniaturas ilustradas de los 22 juegos (SVG en línea, sin imágenes externas).
+/* Miniaturas ilustradas de los 32 juegos (SVG en línea, sin imágenes externas).
    Uso: window.MINIATURAS[id] devuelve el SVG como texto, o "" si no existe. */
 (function () {
   var C = {
@@ -275,6 +275,110 @@
     b += '<path d="M60 76 q-6 -6 -12 0 q-4 6 2 8 q6 1 10 -4 v6" fill="none" stroke="' + C.azul + '" stroke-width="2" stroke-dasharray="2 2" stroke-linecap="round"/>';
     b += l(30, 86, 130, 86, C.s300, 1) + l(30, 72, 130, 72, C.s300, 1, ' stroke-dasharray="2 3"');
     M["lectoescritura-desde-cero"] = svg("Miniatura de lectoescritura inicial: un tren con vagones de sílabas y una letra punteada para trazar", b);
+  })();
+
+  // 23. Carrera de operaciones
+  (function () {
+    var b = r(14, 10, 132, 34, C.b, 8) + t(80, 34, "7 × 8 = ?", 17, C.navy);
+    b += r(14, 50, 132, 8, C.s200, 4) + r(14, 50, 84, 8, C.naranja, 4);
+    ["1", "2", "3", "4", "5", "6"].forEach(function (n, i) { b += r(16 + i * 22, 64, 18, 18, i === 2 ? C.verde : C.b, 4) + t(25 + i * 22, 77, n, 10, i === 2 ? C.b : C.navy); });
+    b += c(148, 22, 7, C.b, ' stroke="' + C.navy + '" stroke-width="2"') + l(148, 22, 148, 17, C.navy, 1.6) + l(148, 22, 151, 24, C.navy, 1.6);
+    M["carrera-operaciones"] = svg("Miniatura de carrera de operaciones: una multiplicación, una barra de tiempo y botones de números", b);
+  })();
+
+  // 24. Recta numérica
+  (function () {
+    var b = l(12, 52, 148, 52, C.navy, 2.5);
+    for (var i = 0; i <= 8; i++) { var x = 16 + i * 16; b += l(x, i % 4 === 0 ? 44 : 47, x, i % 4 === 0 ? 60 : 57, C.navy, 2); }
+    b += t(16, 74, "0", 10, C.navy) + t(80, 74, "1/2", 10, C.navy) + t(144, 74, "1", 10, C.navy);
+    b += '<path d="M104 26 h16 v10 l-8 8 l-8 -8 Z" fill="' + C.verde + '"/>' + t(112, 22, "3/4", 10, C.verdeOsc);
+    M["recta-numerica"] = svg("Miniatura de recta numérica: una recta de 0 a 1 con un marcador verde en tres cuartos", b);
+  })();
+
+  // 25. Fracciones visuales
+  (function () {
+    var b = c(42, 45, 28, C.b, ' stroke="' + C.navy + '" stroke-width="2"');
+    b += '<path d="M42 45 L42 17 A28 28 0 0 1 70 45 Z" fill="' + C.azul + '"/><path d="M42 45 L70 45 A28 28 0 0 1 42 73 Z" fill="' + C.azul + '"/>';
+    b += l(42, 17, 42, 73, C.navy, 2) + l(14, 45, 70, 45, C.navy, 2);
+    for (var i = 0; i < 4; i++) b += r(84 + i * 15, 24, 14, 18, i < 1 ? C.naranja : C.b, 2, ' stroke="' + C.navy + '" stroke-width="1.5"');
+    b += t(98, 66, "2/4", 12, C.navy) + t(132, 66, "1/4", 12, C.navy) + l(70, 45, 92, 60, C.s400, 1.5, ' stroke-dasharray="3 3"');
+    M["fracciones-visuales"] = svg("Miniatura de fracciones visuales: un círculo con la mitad pintada y una barra con un cuarto pintado", b);
+  })();
+
+  // 26. La tienda
+  (function () {
+    var b = r(8, 8, 96, 74, C.b, 8);
+    [[C.verde, "$500"], [C.naranja, "$800"], [C.azul, "$300"], [C.rosa, "$700"]].forEach(function (p, i) {
+      var x = 16 + (i % 2) * 44, y = 14 + Math.floor(i / 2) * 34;
+      b += c(x + 16, y + 10, 8, p[0]) + t(x + 16, y + 30, p[1], 9, C.navy);
+    });
+    b += r(110, 16, 42, 22, C.verde, 3, ' opacity="0.85"') + t(131, 31, "$2.000", 9, C.b);
+    b += c(122, 54, 9, C.naranja) + t(122, 57, "500", 7, C.b) + c(142, 58, 7, C.s400) + t(142, 61, "100", 6, C.b);
+    b += t(131, 80, "cambio", 9, C.navy);
+    M["problemas-tienda"] = svg("Miniatura de la tienda: productos con precios, un billete y monedas para dar el cambio", b);
+  })();
+
+  // 27. Línea de tiempo
+  (function () {
+    var b = l(10, 58, 150, 58, C.navy, 3), xs = [24, 62, 100, 138], an = ["1810", "1819", "1886", "1991"];
+    xs.forEach(function (x, i) { b += c(x, 58, 5, i < 3 ? C.verde : C.b, ' stroke="' + C.navy + '" stroke-width="2"') + t(x, 80, an[i], 9, C.navy); });
+    xs.slice(0, 3).forEach(function (x) { b += r(x - 16, 18, 32, 22, C.b, 4, ' stroke="' + C.s300 + '"') + l(x, 40, x, 52, C.s400, 1.5) + r(x - 11, 25, 22, 3, C.s400, 1.5) + r(x - 11, 31, 15, 3, C.s300, 1.5); });
+    b += r(120, 10, 34, 22, C.naranja, 4, ' transform="rotate(8 137 21)"');
+    M["linea-tiempo"] = svg("Miniatura de línea de tiempo: tarjetas ubicadas sobre una línea con años y una tarjeta por ubicar", b);
+  })();
+
+  // 28. Bingo de conceptos
+  (function () {
+    var b = r(10, 8, 74, 74, C.b, 6);
+    for (var f = 0; f < 3; f++) for (var k = 0; k < 3; k++) {
+      var x = 14 + k * 23, y = 12 + f * 23, mk = (f === k);
+      b += r(x, y, 20, 20, mk ? C.verde : C.s100, 3) + r(x + 4, y + 8, 12, 3, mk ? C.b : C.s400, 1.5);
+    }
+    b += l(16, 14, 78, 76, C.navy, 2, ' opacity="0.5"');
+    b += r(94, 16, 56, 46, C.navy, 6) + r(100, 26, 44, 4, C.b, 2) + r(100, 34, 36, 4, C.s300, 2) + r(100, 42, 40, 4, C.s300, 2);
+    b += r(100, 68, 44, 14, C.naranja, 7) + t(122, 78, "Siguiente", 8, C.b);
+    M["bingo-conceptos"] = svg("Miniatura de bingo de conceptos: un cartón con una diagonal marcada y la tarjeta de definiciones del docente", b);
+  })();
+
+  // 29. Escalera de preguntas
+  (function () {
+    var b = "";
+    for (var i = 0; i < 5; i++) b += r(10 + i * 14, 70 - i * 13, 14, 13 + i * 13, i === 2 ? C.verde : C.s300, 1);
+    b += c(45, 36, 4, C.navy);
+    b += r(90, 10, 60, 14, C.b, 4) + r(90, 28, 60, 12, C.b, 4) + r(90, 44, 60, 12, C.azul, 4) + r(90, 60, 60, 12, C.b, 4);
+    b += c(100, 82, 6, C.naranja) + t(100, 85, "50", 6, C.b) + c(116, 82, 6, C.naranja) + t(116, 85, "?", 8, C.b);
+    M["escalera-preguntas"] = svg("Miniatura de escalera de preguntas: escalones con el actual resaltado, opciones de respuesta y comodines", b);
+  })();
+
+  // 30. Detective de errores
+  (function () {
+    var b = r(10, 10, 104, 70, C.b, 6);
+    b += t(62, 28, "12 + 9 = 21", 11, C.navy) + t(62, 46, "21 × 2 = 44", 11, C.rosa) + t(62, 64, "44 − 4 = 40", 11, C.navy);
+    b += r(20, 36, 84, 14, C.rosa, 4, ' fill-opacity="0.12" stroke="' + C.rosa + '"');
+    b += c(130, 44, 14, C.b, ' stroke="' + C.navy + '" stroke-width="3"') + l(140, 54, 152, 66, C.navy, 4);
+    M["detective-errores"] = svg("Miniatura de detective de errores: un cálculo paso a paso con un renglón equivocado resaltado y una lupa", b);
+  })();
+
+  // 31. Mapa conceptual con huecos
+  (function () {
+    var b = l(80, 22, 36, 50, C.s500, 1.5) + l(80, 22, 124, 50, C.s500, 1.5) + l(36, 58, 36, 72, C.s500, 1.5);
+    b += r(56, 8, 48, 16, C.navy, 4) + r(64, 14, 32, 4, C.b, 2);
+    b += r(14, 44, 44, 14, C.b, 4, ' stroke="' + C.navy + '"') + r(22, 49, 28, 4, C.s400, 2);
+    b += r(102, 44, 44, 14, C.b, 4, ' stroke="' + C.azul + '" stroke-dasharray="3 2"');
+    b += r(14, 70, 44, 14, C.b, 4, ' stroke="' + C.azul + '" stroke-dasharray="3 2"');
+    b += r(92, 70, 52, 14, C.verde, 7) + r(102, 75, 32, 4, C.b, 2);
+    M["mapa-conceptual-huecos"] = svg("Miniatura de mapa conceptual con huecos: cajas unidas por líneas, dos cajas vacías y un concepto para ubicar", b);
+  })();
+
+  // 32. La mejor razón
+  (function () {
+    var b = r(10, 8, 140, 18, C.navy, 5) + r(18, 15, 90, 4, C.b, 2);
+    [0, 1, 2].forEach(function (i) {
+      var y = 32 + i * 18, ok = i === 1;
+      b += r(10, y, 140, 14, ok ? C.verde : C.b, 5, ok ? "" : ' stroke="' + C.s300 + '"') + r(28, y + 5, 70 + i * 10, 4, ok ? C.b : C.s400, 2);
+      b += c(19, y + 7, 3.5, ok ? C.b : C.s300);
+    });
+    M["argumentacion"] = svg("Miniatura de la mejor razón: una afirmación arriba y tres razones, con la mejor resaltada en verde", b);
   })();
 
   window.MINIATURAS = M;

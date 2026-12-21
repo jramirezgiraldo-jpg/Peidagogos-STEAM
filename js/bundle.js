@@ -1,6 +1,6 @@
 // PEIDAGOGOS STEAM BUNDLE AUTO-CONTENIDO (CERO ERRORES DE CORS EN FILE:///)
 (function() {
-// Catálogo completo de las 22 actividades pedagógicas con metadatos y prompts
+// Catálogo completo de las 32 actividades pedagógicas con metadatos y prompts
 const COMMON_PHASE_3 = `
 
 FASE 3: LECTURA TEÓRICA Y TALLER DE REPASO (SIEMPRE VISIBLES DEBAJO DEL JUEGO)
@@ -634,19 +634,293 @@ ARQUITECTURA OBLIGATORIA:
    - Estación 4: Comprensión lectora inicial (leer palabra/frase y tocar dibujo correcto, verdaderos y falsos).
    - Estación 5: Escritura inicial con fichas para armar oraciones y Pizarra Mágica (<canvas>) con renglón ferrocarril azul para trazo guiado de letras punteadas + botón de impresión.
 3. Taller para el cuaderno (5 retos con dibujos y letra grande para colorear y trazar).${COMMON_PHASE_3}`
+  },
+  {
+    id: "carrera-operaciones",
+    number: 23,
+    title: "Carrera de operaciones",
+    category: "matematicas",
+    badge: "Cálculo",
+    icon: "calculator",
+    description: "Los estudiantes resuelven operaciones contra el cronómetro y suben de nivel a medida que aciertan.",
+    gradeRecommended: "Primaria y Secundaria",
+    suggestedInstructions: "Resuelve cada operación antes de que se acabe el tiempo y sube de nivel.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Resuelve cada operación antes de que se acabe el tiempo y sube de nivel."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior y docente de matemáticas.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Define 3 niveles de dificultad creciente con 6 operaciones cada uno (18 en total), coherentes con el tema y el grado. Cada operación tiene una única respuesta numérica exacta (entera o decimal con máximo 2 cifras).
+- Si el tema no es de cálculo, plantea operaciones sencillas con datos del tema (cantidades, medidas, fechas o porcentajes).
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- Las operaciones se generan en JavaScript a partir de los datos de la Fase 1 y se calculan en el código para que la respuesta correcta siempre coincida con lo mostrado.
+- Pantalla de juego: operación grande en el centro, barra de tiempo por nivel, campo de respuesta con inputmode="decimal" (font-size mínimo 16px para evitar el zoom en celulares) y un teclado numérico propio en pantalla (botones 0-9, coma, borrar y "Comprobar") que funcione con toques y con el teclado físico (Enter comprueba).
+- Acepta coma o punto como separador decimal.
+- Al completar 6 operaciones se pasa al siguiente nivel; si se acaba el tiempo, el nivel continúa sin castigo y la operación cuenta como no resuelta, mostrando la respuesta correcta.
+- Sin imágenes externas ni micrófono. Iconos solo en SVG en línea.${COMMON_PHASE_3}`
+  },
+  {
+    id: "recta-numerica",
+    number: 24,
+    title: "Recta numérica",
+    category: "matematicas",
+    badge: "Ubicar números",
+    icon: "ruler",
+    description: "Los estudiantes ubican números, fracciones o decimales sobre una recta, tocando o arrastrando el marcador.",
+    gradeRecommended: "Primaria y Secundaria",
+    suggestedInstructions: "Toca la recta o arrastra el marcador hasta el lugar donde va cada número.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Toca la recta o arrastra el marcador hasta el lugar donde va cada número."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior y docente de matemáticas.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Define 10 retos de ubicación acordes al tema y al grado (números naturales, enteros negativos, fracciones o decimales). Cada reto indica el intervalo de la recta (por ejemplo de 0 a 1, de -10 a 10 o de 0 a 100), las marcas de división y el valor que se debe ubicar.
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- Dibuja la recta numérica en un <svg> con viewBox y width="100%" (nunca anchos fijos), con marcas y números de referencia en los extremos y en divisiones principales.
+- El estudiante ubica el valor tocando un punto de la recta o arrastrando un marcador (pointerdown, pointermove, pointerup sobre el SVG; convierte la posición del puntero a coordenadas del SVG con getScreenCTM). El SVG lleva touch-action: none.
+- Botón "Comprobar": acepta la respuesta si queda dentro de una tolerancia razonable (por ejemplo, la mitad de la división más pequeña). Si es correcta, muestra el punto exacto en verde; si no, muestra una pista ("está más a la derecha") y permite intentar de nuevo una vez antes de mostrar el lugar correcto.
+- Accesible con teclado: las flechas mueven el marcador y Enter comprueba.
+- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+  },
+  {
+    id: "fracciones-visuales",
+    number: 25,
+    title: "Fracciones visuales",
+    category: "matematicas",
+    badge: "Fracciones",
+    icon: "pie",
+    description: "Los estudiantes pintan partes de círculos y barras, y unen cada dibujo con la fracción que representa.",
+    gradeRecommended: "Primaria (3° a 7°)",
+    suggestedInstructions: "Pinta las partes que indica la fracción y une cada dibujo con su fracción.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Pinta las partes que indica la fracción y une cada dibujo con su fracción."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior y docente de matemáticas.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Define 6 retos de "pintar" (una fracción dada y una figura dividida en partes iguales) y 6 parejas de "unir" (figura ya pintada y su fracción), acordes al tema y al grado. Usa denominadores de 2 a 12. Si el tema no es de fracciones, usa situaciones del tema (partes de un grupo, de un recorrido o de un recipiente).
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- Todas las figuras se dibujan en <svg> generado por JavaScript: círculos divididos en sectores iguales (calcula los arcos con Math.cos y Math.sin) y barras divididas en rectángulos iguales. Cero imágenes externas.
+- Parte 1, Pintar: tocar una parte la pinta o la despinta; botón "Comprobar" verifica que el número de partes pintadas corresponda a la fracción (acepta fracciones equivalentes cuando la figura tenga más partes).
+- Parte 2, Unir: el estudiante toca una figura y luego la fracción correspondiente (no dependas solo de arrastrar, para que funcione en celulares); las parejas correctas quedan unidas y bloqueadas.
+- Las partes del SVG llevan touch-action: none, role="button", tabindex="0" y se activan también con Enter o barra espaciadora.
+- Sin micrófono.${COMMON_PHASE_3}`
+  },
+  {
+    id: "problemas-tienda",
+    number: 26,
+    title: "La tienda",
+    category: "matematicas",
+    badge: "Dinero y cambio",
+    icon: "cart",
+    description: "Los estudiantes compran productos en una tienda, suman precios y calculan el cambio que deben recibir.",
+    gradeRecommended: "Primaria (1° a 5°)",
+    suggestedInstructions: "Compra lo que pide cada cliente, paga y calcula el cambio correcto.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Compra lo que pide cada cliente, paga y calcula el cambio correcto."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior y docente de matemáticas.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Crea una tienda con 8 a 10 productos relacionados con el tema, con precios en pesos colombianos acordes al grado (números redondos para los grados pequeños, por ejemplo múltiplos de 50 o de 100).
+- Define 6 pedidos de clientes con dificultad creciente: comprar 1 producto, varios productos, varias unidades del mismo producto y pagar con un billete que deja cambio.
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- Cada producto se muestra como una tarjeta con un ícono SVG sencillo dibujado en el código o con su inicial dentro de un círculo de color. PROHIBIDO usar fotos o imágenes externas.
+- Los billetes y monedas son botones dibujados con CSS o SVG (rectángulos y círculos con el valor escrito), nunca imágenes.
+- Flujo: el cliente pide; el estudiante toca los productos para agregarlos a la canasta (puede quitarlos), escribe o arma con billetes y monedas el total y luego el cambio. El juego verifica cada paso y da pistas amables ("Revisa la suma de la canasta").
+- Todas las cuentas se calculan en JavaScript para que siempre sean correctas. Formatea los valores con separador de miles colombiano ($ 1.500).
+- Sin micrófono.${COMMON_PHASE_3}`
+  },
+  {
+    id: "linea-tiempo",
+    number: 27,
+    title: "Línea de tiempo",
+    category: "clasificacion",
+    badge: "Cronología",
+    icon: "clock",
+    description: "Los estudiantes ordenan tarjetas de hechos en una línea de tiempo según su fecha o su época.",
+    gradeRecommended: "Primaria y Secundaria",
+    suggestedInstructions: "Ubica cada tarjeta en su lugar de la línea de tiempo, del más antiguo al más reciente.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Ubica cada tarjeta en su lugar de la línea de tiempo, del más antiguo al más reciente."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Define 8 hechos, etapas o sucesos del tema con su fecha o época verificable y una frase corta que los describa. Si el tema no tiene fechas, usa etapas ordenables (antes, durante, después; o momentos de un desarrollo). Revisa que las fechas sean correctas.
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- Una línea de tiempo horizontal en PC y vertical en celulares (usa media queries), con 8 casillas vacías numeradas.
+- Las tarjetas aparecen desordenadas. El estudiante toca una tarjeta y luego la casilla donde va (método principal, funciona en celulares); además se puede arrastrar con pointer events. Una tarjeta ubicada se puede devolver tocándola.
+- Botón "Comprobar": marca en verde las tarjetas bien ubicadas y en naranja las que no; las correctas quedan fijas y al acertar se muestra la fecha.
+- Sin mapas, sin imágenes externas y sin micrófono. Iconos solo en SVG en línea.${COMMON_PHASE_3}`
+  },
+  {
+    id: "bingo-conceptos",
+    number: 28,
+    title: "Bingo de conceptos",
+    category: "arcade",
+    badge: "Juego en grupo",
+    icon: "bingo",
+    description: "Cada estudiante tiene un cartón con términos del tema y el docente lee las definiciones: gana quien complete una línea.",
+    gradeRecommended: "Primaria y Secundaria",
+    suggestedInstructions: "Escucha la definición y marca en tu cartón el término que corresponde. Completa una línea para ganar.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Escucha la definición y marca en tu cartón el término que corresponde. Completa una línea para ganar."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Define 16 términos del tema, cada uno con una definición o pista corta y clara para el grado.
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- Dos pestañas con botones grandes: "Cartón del estudiante" y "Lista del docente".
+- Cartón del estudiante: cuadrícula de 3x3 con 9 términos elegidos al azar entre los 16 (botón "Cartón nuevo" para que cada estudiante tenga uno distinto). Tocar una casilla la marca o desmarca. Al completar una fila, columna o diagonal aparece "¡Bingo!" y el botón "Revisar", que muestra la definición de cada término marcado para que el docente compruebe.
+- Lista del docente: botón "Siguiente definición" que muestra una definición al azar sin repetir, en letra grande para leerla en voz alta, y el historial de definiciones ya leídas (con su término oculto que se revela al tocar "Ver respuesta").
+- Modo de práctica individual: en la pestaña del estudiante también hay un botón "Jugar solo" que muestra las definiciones una a una en pantalla y valida si la casilla tocada es la correcta, con puntos y estrellas.
+- Botón "Imprimir cartones" que genera 6 cartones distintos en una vista para imprimir (@media print).
+- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+  },
+  {
+    id: "escalera-preguntas",
+    number: 29,
+    title: "Escalera de preguntas",
+    category: "arcade",
+    badge: "Concurso",
+    icon: "stairs",
+    description: "Los estudiantes suben una escalera de preguntas cada vez más difíciles y cuentan con comodines de 50/50 y pista.",
+    gradeRecommended: "Primaria y Secundaria",
+    suggestedInstructions: "Responde para subir cada escalón. Usa tus comodines cuando los necesites.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Responde para subir cada escalón. Usa tus comodines cuando los necesites."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Define 10 preguntas de selección múltiple (4 opciones, una sola correcta) ordenadas de menor a mayor dificultad, cada una con una pista corta que oriente sin dar la respuesta.
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- A un lado (arriba en celulares) se ve la escalera de 10 escalones con el escalón actual resaltado.
+- 3 comodines de un solo uso: "50/50" (oculta dos opciones incorrectas), "Pista" (muestra la pista) y "Cambiar pregunta" (salta a una pregunta de reserva del mismo nivel; define 2 de reserva en la Fase 1).
+- Un error no hace perder todo: el estudiante baja un escalón (nunca por debajo del primero), ve la explicación de la respuesta correcta y sigue jugando. El juego termina al llegar a la cima o al responder todas las preguntas.
+- Opciones como botones grandes, accesibles con teclado.
+- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+  },
+  {
+    id: "detective-errores",
+    number: 30,
+    title: "Detective de errores",
+    category: "aventura",
+    badge: "Pensamiento crítico",
+    icon: "search",
+    description: "Los estudiantes encuentran el error escondido en un texto, un cálculo o un procedimiento y explican la corrección.",
+    gradeRecommended: "Primaria (4°) a Media",
+    suggestedInstructions: "Lee con atención, toca la parte que tiene el error y elige la corrección.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Lee con atención, toca la parte que tiene el error y elige la corrección."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Define 8 casos del tema: textos cortos, cálculos paso a paso o procedimientos. Cada caso tiene EXACTAMENTE un error (un dato, un paso o una afirmación falsa), 3 opciones de corrección (una correcta) y una explicación breve. Asegúrate de que el resto del caso sea correcto.
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- Cada caso se divide en fragmentos (frases, renglones o pasos) que son botones tocables. El estudiante toca el fragmento que cree que tiene el error.
+- Si acierta, aparecen las 3 opciones de corrección; si se equivoca, recibe una pista amable y puede intentar de nuevo (máximo 2 intentos antes de que se resalte el error).
+- Tras elegir la corrección se muestra la explicación y el botón "Siguiente caso". Marcador de casos resueltos.
+- Fragmentos accesibles con teclado (tabindex y Enter).
+- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+  },
+  {
+    id: "mapa-conceptual-huecos",
+    number: 31,
+    title: "Mapa conceptual con huecos",
+    category: "diagramas",
+    badge: "Relaciones",
+    icon: "network",
+    description: "Un mapa conceptual con cajas vacías que los estudiantes completan con los conceptos que faltan.",
+    gradeRecommended: "Primaria (4°) a Media",
+    suggestedInstructions: "Completa el mapa: toca un concepto y luego la caja vacía donde va.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Completa el mapa: toca un concepto y luego la caja vacía donde va."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Diseña un mapa conceptual del tema con 10 a 12 cajas organizadas en 3 o 4 niveles jerárquicos, unidas por líneas con palabras de enlace (por ejemplo "se divide en", "produce", "está formado por"). Elige 6 cajas para dejarlas vacías.
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- Dibuja el mapa en un <svg> con viewBox y width="100%": cajas como rectángulos redondeados con texto, y líneas con su palabra de enlace en el medio. Calcula las posiciones en JavaScript por niveles para que no se monten las cajas. En celulares el SVG puede desplazarse horizontalmente dentro de su contenedor sin romper la página.
+- Debajo, un banco con los 6 conceptos faltantes más 2 distractores, como botones.
+- Interacción: tocar un concepto del banco y luego una caja vacía (método principal); también arrastrar con pointer events. Una caja llena se puede vaciar tocándola.
+- Botón "Comprobar": las cajas correctas se pintan de verde y quedan fijas; las incorrectas vuelven al banco con una pista.
+- Cajas vacías accesibles con teclado (tabindex y Enter).
+- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+  },
+  {
+    id: "argumentacion",
+    number: 32,
+    title: "La mejor razón",
+    category: "aventura",
+    badge: "Argumentación",
+    icon: "scale",
+    description: "Los estudiantes leen una afirmación o situación y eligen la razón mejor sustentada entre varias opciones.",
+    gradeRecommended: "Primaria (5°) a Media",
+    suggestedInstructions: "Lee cada situación y elige la razón que mejor la sustenta. Lee por qué las otras son más débiles.",
+    buildPrompt: ({ topic, grade, keywords, instruction }) => `TEMA: [${topic}]
+NIVEL EDUCATIVO: [${grade}]
+INSTRUCCIÓN: [${instruction || "Lee cada situación y elige la razón que mejor la sustenta. Lee por qué las otras son más débiles."}]
+${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
+
+Actúa como un desarrollador frontend senior y docente experto en pensamiento crítico.
+
+FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
+- Define 8 situaciones, afirmaciones o preguntas del tema. Para cada una escribe 4 razones: 1 bien sustentada (con evidencia, dato o principio correcto) y 3 más débiles con fallas distintas (opinión sin evidencia, generalización apresurada, dato falso o razón que no tiene relación). Escribe la retroalimentación de cada razón explicando por qué es fuerte o débil. Evita temas sensibles o polémicos fuera del currículo.
+
+FASE 2: DESARROLLO DEL INTERACTIVO
+- Tarjeta con la situación arriba y las 4 razones como botones grandes en orden aleatorio.
+- Al elegir, se muestra la retroalimentación de la razón elegida y la de la razón correcta; se suman puntos si acertó. Botón "Siguiente".
+- Al final, un resumen con los tipos de falla que más confundió el estudiante.
+- Opciones accesibles con teclado.
+- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
   }
 ];
 
 const CATEGORIES = [
-  { id: "all", name: "Todos", count: 22 },
-  { id: "palabras", name: "Palabras", count: 6 },
-  { id: "clasificacion", name: "Memoria y clasificación", count: 4 },
-  { id: "aventura", name: "Aventura y retos", count: 3 },
-  { id: "arcade", name: "Concursos y velocidad", count: 5 },
-  { id: "diagramas", name: "Dibujos", count: 1 },
-  { id: "simuladores", name: "Música", count: 1 },
-  { id: "lectoescritura", name: "Lectura, escritura e inclusión", count: 2 }
-];
+  { id: "all", name: "Todos" },
+  { id: "palabras", name: "Palabras" },
+  { id: "clasificacion", name: "Memoria y clasificación" },
+  { id: "aventura", name: "Aventura y retos" },
+  { id: "arcade", name: "Concursos y velocidad" },
+  { id: "matematicas", name: "Matemáticas" },
+  { id: "diagramas", name: "Dibujos y mapas" },
+  { id: "simuladores", name: "Música" },
+  { id: "lectoescritura", name: "Lectura, escritura e inclusión" }
+].map(cat => ({ ...cat, count: cat.id === "all" ? ACTIVITIES.length : ACTIVITIES.filter(a => a.category === cat.id).length }));
 
 // Iconos SVG 100% autocontenidos con dimensiones fijas de 20x20px para máxima estabilidad
 const svgAttr = 'width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"';
@@ -682,7 +956,17 @@ const ICONS = {
   deviceDesktop: `<svg ${svgAttr}><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>`,
   refresh: `<svg ${svgAttr}><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`,
   openTab: `<svg ${svgAttr}><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3"/></svg>`,
-  trash: `<svg ${svgAttr}><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`
+  trash: `<svg ${svgAttr}><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,
+  calculator: `<svg ${svgAttr}><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>`,
+  ruler: `<svg ${svgAttr}><path d="M3 12h18M5 9v6M9 10v4M12 8v8M15 10v4M19 9v6"/></svg>`,
+  pie: `<svg ${svgAttr}><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg>`,
+  cart: `<svg ${svgAttr}><path d="M3 4h2l2.4 10.2a1 1 0 001 .8h9.2a1 1 0 001-.8L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>`,
+  clock: `<svg ${svgAttr}><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7V5m6 2V5m6 2V5"/></svg>`,
+  bingo: `<svg ${svgAttr}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><circle cx="12" cy="12" r="1.5"/></svg>`,
+  stairs: `<svg ${svgAttr}><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>`,
+  search: `<svg ${svgAttr}><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`,
+  network: `<svg ${svgAttr}><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-5h12v5"/></svg>`,
+  scale: `<svg ${svgAttr}><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 006 0L5 7zm14 0l-3 7a3 3 0 006 0l-3-7z"/></svg>`
 };
 
 function getIcon(name) {

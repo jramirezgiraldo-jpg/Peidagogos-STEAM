@@ -65,7 +65,7 @@
 
     <section class="container pei-pasos">
       <div class="pei-paso"><b>1</b><h3>Escribe el tema</h3><p>El de tu clase de hoy, en tus palabras. Peidagogos te sugiere los saberes previos.</p></div>
-      <div class="pei-paso"><b>2</b><h3>Elige entre 22 juegos</h3><p>Sopa de letras, crucigrama, escape room, trivia contra reloj, etiquetar diagramas y más.</p></div>
+      <div class="pei-paso"><b>2</b><h3>Elige entre 32 juegos</h3><p>Sopa de letras, crucigrama, escape room, trivia contra reloj, etiquetar diagramas y más.</p></div>
       <div class="pei-paso"><b>3</b><h3>Descárgalo y compártelo</h3><p>Es un solo archivo que se abre en cualquier computador o celular, incluso sin internet.</p></div>
     </section>
 
@@ -203,10 +203,10 @@
           <div>
             <span class="step-badge">Paso 2 · El juego</span>
             <h2 class="panel-title">Elige el juego</h2>
-            <p class="panel-desc">Hay 22 tipos. Si no sabes cuál, mira el catálogo.</p>
+            <p class="panel-desc">Hay 32 tipos. Si no sabes cuál, mira el catálogo.</p>
           </div>
           <button type="button" onclick="document.querySelector('[data-tab=catalog]').click()" style="background:none; border:none; color:var(--primary); font-size:15px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px;">
-            Ver los 22 juegos →
+            Ver los 32 juegos →
           </button>
         </div>
 
@@ -225,11 +225,14 @@
               <option value="concentrese">Concéntrese (memoria con cartas)</option>
               <option value="tap-and-sort">Clasificar en grupos</option>
               <option value="ordenar-secuencia">Ordenar los pasos de un proceso</option>
+              <option value="linea-tiempo">Línea de tiempo (ordenar por fecha o época)</option>
             </optgroup>
             <optgroup label="Aventura y retos">
               <option value="laberinto-decisiones">Laberinto de decisiones (historia con caminos)</option>
               <option value="escape-room">Escape room (4 salas con acertijos)</option>
               <option value="criptograma">Criptograma (mensaje secreto)</option>
+              <option value="detective-errores">Detective de errores</option>
+              <option value="argumentacion">La mejor razón (argumentación)</option>
             </optgroup>
             <optgroup label="Concursos y velocidad">
               <option value="tarjetas-swipe">Verdadero o falso con tarjetas</option>
@@ -237,9 +240,18 @@
               <option value="trivia-reloj">Trivia contra reloj</option>
               <option value="ruleta-saber">Ruleta del saber</option>
               <option value="jeopardy">Tablero de pistas (100, 200 y 300 puntos)</option>
+              <option value="bingo-conceptos">Bingo de conceptos (en grupo)</option>
+              <option value="escalera-preguntas">Escalera de preguntas (con comodines)</option>
             </optgroup>
-            <optgroup label="Dibujos">
+            <optgroup label="Matemáticas">
+              <option value="carrera-operaciones">Carrera de operaciones (contra reloj)</option>
+              <option value="recta-numerica">Recta numérica</option>
+              <option value="fracciones-visuales">Fracciones visuales</option>
+              <option value="problemas-tienda">La tienda (dinero y cambio)</option>
+            </optgroup>
+            <optgroup label="Dibujos y mapas">
               <option value="etiquetar-diagrama">Etiquetar un dibujo</option>
+              <option value="mapa-conceptual-huecos">Mapa conceptual con huecos</option>
             </optgroup>
             <optgroup label="Música">
               <option value="piano-interactivo">Piano para tocar (2 octavas)</option>
@@ -324,7 +336,7 @@
         
         <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
           <div>
-            <h2 class="panel-title">Los 22 juegos</h2>
+            <h2 class="panel-title">Los 32 juegos</h2>
             <p class="panel-desc">Mira cómo es cada juego y crea uno con un clic.</p>
           </div>
           <input id="catalog-search" aria-label="Buscar formato de juego" type="text" class="form-input" style="width:260px; max-width:100%;" placeholder="Buscar un juego…">
@@ -529,8 +541,8 @@
   </script>
   <!-- Lógica auto-contenida (Cero restricciones CORS) -->
   <script src="./js/auth.js?v=2"></script>
-  <script src="./js/miniaturas.js?v=1"></script>
-  <script src="./js/bundle.js?v=3.2"></script>
+  <script src="./js/miniaturas.js?v=2"></script>
+  <script src="./js/bundle.js?v=3.3"></script>
   <script src="./js/vendor/qrcode.js?v=1"></script>
   <script src="./js/compartir.js?v=3"></script>
   <script src="./js/planes.js?v=1"></script>
