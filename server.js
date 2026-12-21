@@ -195,6 +195,10 @@ app.post("/api/generate", async (req, res) => {
     if (!cupo) return;
     // Lista blanca: cualquier otro valor se trata como el comportamiento por defecto.
     const soloJuego = req.body.modo === "juego";
+    const momento = req.body.momento === "inicio" ? "inicio" : "final";
+    const fraseMomento = momento === "inicio"
+      ? "\n\nMOMENTO DEL JUEGO: se jugará AL INICIO de la clase. El juego usa SOLO conceptos previos que los estudiantes ya deberían saber, y NUNCA el contenido nuevo del tema."
+      : "\n\nMOMENTO DEL JUEGO: se jugará AL FINAL de la clase. El juego repasa y refuerza los conceptos principales del tema.";
     const pedido = {
       model: elegirModelo(req.body.model),
       temperature: 0.3,
@@ -204,7 +208,7 @@ app.post("/api/generate", async (req, res) => {
           role: "system",
           content: "Eres un desarrollador Frontend Senior y Diseñador Instruccional experto. Devuelve ÚNICAMENTE un archivo HTML completo y 100% funcional dentro de un bloque ```html ... ``` que inicie con <!DOCTYPE html> y termine con </html>. Cero librerías externas ni CDNs. Cero explicaciones antes o después."
         },
-        { role: "user", content: prompt }
+        { role: "user", content: prompt + fraseMomento }
       ]
     };
 

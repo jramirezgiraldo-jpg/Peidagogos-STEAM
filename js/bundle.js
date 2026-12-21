@@ -1072,6 +1072,7 @@ function cacheDom() {
   dom.gradeSelect = document.getElementById("grade-select");
   dom.keywordsInput = document.getElementById("keywords-input");
   dom.modoSelect = document.getElementById("modo-select");
+  dom.momentoSelect = document.getElementById("momento-select");
   dom.instructionInput = document.getElementById("instruction-input");
   dom.suggestKeywordsBtn = document.getElementById("suggest-keywords-btn");
   dom.generateBtn = document.getElementById("generate-btn");
@@ -1555,11 +1556,16 @@ async function handleGenerateActivity() {
     grade,
     keywords: keywords || "[Elige 10 saberes previos: palabras o ideas que el estudiante de este grado ya conoce y que sirven de puente hacia el tema, SIN usar el vocabulario nuevo del tema]",
     instruction: instruction || act.suggestedInstructions
-  }) + reglaPedagogica({
-    topic,
-    grade,
-    keywords: keywords || "los 10 saberes previos que elijas"
   });
+  // Al inicio con lectura y taller se conserva la regla de saberes previos; al final el juego repasa el tema
+  // (el servidor agrega la frase del momento).
+  if (modo === "completo" && !(dom.momentoSelect && dom.momentoSelect.value === "final")) {
+    compiledPrompt += reglaPedagogica({
+      topic,
+      grade,
+      keywords: keywords || "los 10 saberes previos que elijas"
+    });
+  }
   if (modo === "juego") compiledPrompt = quitarLecturaYTaller(compiledPrompt);
 
   try {
