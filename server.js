@@ -1,16 +1,14 @@
 const express = require("express");
 const path = require("path");
 const { validarHtml } = require("./validar-html");
+const { crearCadenaIA } = require("./ia-respaldos");
 
 const { rateLimit } = require("express-rate-limit");
 const app = express();
 const PORT = process.env.PORT || 10000;
 
 // Clave de IA: solo en las variables de entorno de Render, nunca en el código.
-const OPENROUTER_API_KEY = process.env.IA_KEY || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "";
-// Para pruebas con otro proveedor compatible (por ejemplo NVIDIA): IA_URL, IA_KEY e IA_MODELO.
-const IA_URL = process.env.IA_URL || "https://openrouter.ai/api/v1/chat/completions";
-const IA_MODELO = process.env.IA_MODELO || "";
+// Proveedor principal y respaldos: ver ia-respaldos.js y docs/ia-respaldos.md.
 
 // Supabase (registro de docentes y cupos diarios). La URL y la clave "anon/publishable"
 // son públicas: también las usa el navegador.
@@ -94,7 +92,7 @@ app.get("/terminos", (req, res) => res.sendFile(path.join(raiz, "legal", "termin
 
 app.get("/api/config", (req, res) => {
   res.json({
-    hasServerKey: Boolean(OPENROUTER_API_KEY.trim()),
+    hasServerKey: cadenaIA.hayIA(),
     defaultModel: MODELO_POR_DEFECTO,
     supabaseUrl: SUPABASE_URL,
     supabaseAnonKey: SUPABASE_ANON_KEY,
@@ -181,41 +179,15 @@ async function confirmarCupo(ctx, res) {
   return leerCupo(r, res, "consumir_cupo");
 }
 
-async function llamarIA({ model, temperature, messages, max_tokens }) {
-  if (IA_MODELO) model = IA_MODELO;
-  const response = await fetch(IA_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-      "HTTP-Referer": "https://peidagogos.org",
-      "X-Title": "Peidagogos STEAM",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ model, temperature, max_tokens, messages })
-  });
-  if (!response.ok) {
-    let errText = await response.text();
-    try {
-      const errObj = JSON.parse(errText);
-      if (errObj?.error?.message) errText = errObj.error.message;
-    } catch (_) {}
-    console.error("OpenRouter respondió", response.status, errText);
-    const err = new Error(response.status === 429
-      ? "La IA está muy ocupada en este momento. Intenta de nuevo en un minuto."
-      : "La IA no pudo crear la actividad en este momento. Intenta de nuevo más tarde.");
-    err.status = 502; // nunca 401: el navegador lo tomaría como sesión vencida
-    throw err;
-  }
-  const data = await response.json();
-  return data.choices?.[0]?.message?.content || "";
-}
+const cadenaIA = crearCadenaIA();
+const llamarIA = (pedido, opts) => cadenaIA.llamar(pedido, opts);
 
 function elegirModelo(m) {
   return MODELOS_PERMITIDOS.includes(m) ? m : MODELO_POR_DEFECTO;
 }
 
 function sinClaveIA(res) {
-  if (OPENROUTER_API_KEY.trim()) return false;
+  if (cadenaIA.hayIA()) return false;
   res.status(503).json({ error: "La IA no está configurada en el servidor." });
   return true;
 }
@@ -282,14 +254,15 @@ app.post("/api/generate", async (req, res) => {
     };
 
     const inicio = Date.now();
-    let clean = limpiar(await llamarIA(pedido));
+    const primero = await cadenaIA.llamarDetalle(pedido);
+    let clean = limpiar(primero.texto);
     let revision = validarHtml(clean);
     // Si el archivo salió con fallos que se ven sin ejecutarlo, se pide una vez más (sin gastar otro cupo
     // del docente). Solo si queda tiempo: los servicios gratis cortan las respuestas muy largas.
     if (!revision.ok && Date.now() - inicio < TIEMPO_MAX_REINTENTO_MS) {
       console.warn("Actividad con fallos, se reintenta:", revision.problemas.join(" | "));
       try {
-        const segundo = limpiar(await llamarIA(pedido));
+        const segundo = limpiar(await llamarIA(pedido, { evitar: primero.proveedor }));
         const revision2 = validarHtml(segundo);
         if (revision2.problemas.length <= revision.problemas.length) { clean = segundo; revision = revision2; }
       } catch (e) {
