@@ -40,6 +40,11 @@ REGLA SUPREMA DE GENERACIÓN Y DESARROLLO (ESTRICTA Y OBLIGATORIA):
 
 // "Solo el juego": reemplaza la fase de lectura y taller (sin tocar los requisitos técnicos que siguen)
 // y la regla pedagógica que habla de ellos.
+function textoArmando() {
+  const solo = typeof dom !== "undefined" && dom.modoSelect && dom.modoSelect.value === "juego";
+  return solo ? "Estamos armando el juego." : "Estamos armando el juego, la lectura y el taller.";
+}
+
 function quitarLecturaYTaller(prompt) {
   const ini = prompt.indexOf("FASE 3: LECTURA TEÓRICA");
   const fin = prompt.indexOf("REQUISITO TÉCNICO CRÍTICO 1");
@@ -837,7 +842,7 @@ async function generateActivityWithOpenRouter({
   const effectiveKey = (apiKey || getStoredApiKey() || "").trim();
   // 1. Intentar primero a través del backend seguro de Render (/api/generate)
   try {
-    if (onStatus) onStatus("Estamos armando el juego, la lectura y el taller.");
+    if (onStatus) onStatus(textoArmando());
     const serverRes = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(window.peiAuth ? await window.peiAuth.cabecera() : {}) },
@@ -1570,7 +1575,7 @@ async function handleGenerateActivity() {
 
   try {
     state.isGenerating = true;
-    updateGeneratingUI(true, "Estamos armando el juego, la lectura y el taller.");
+    updateGeneratingUI(true, textoArmando());
     
     let receivedHtml = "";
     receivedHtml = await generateActivityWithOpenRouter({
@@ -1591,7 +1596,7 @@ async function handleGenerateActivity() {
           } else if (progress < 60) {
             dom.generatingPhase.textContent = "Armando el juego…";
           } else if (progress < 85) {
-            dom.generatingPhase.textContent = "Escribiendo la lectura y el taller…";
+            dom.generatingPhase.textContent = modo === "juego" ? "Afinando el juego…" : "Escribiendo la lectura y el taller…";
           } else {
             dom.generatingPhase.textContent = "Últimos detalles…";
           }
