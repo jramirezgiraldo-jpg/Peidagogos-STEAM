@@ -195,7 +195,7 @@ app.post("/api/generate", async (req, res) => {
     if (!cupo) return;
     // Lista blanca: cualquier otro valor se trata como el comportamiento por defecto.
     const soloJuego = req.body.modo === "juego";
-    const momento = req.body.momento === "inicio" ? "inicio" : "final";
+    const momento = req.body.momento === "final" ? "final" : "inicio";
     const fraseMomento = momento === "inicio"
       ? "\n\nMOMENTO DEL JUEGO: se jugará AL INICIO de la clase. El juego usa SOLO conceptos previos que los estudiantes ya deberían saber, y NUNCA el contenido nuevo del tema."
       : "\n\nMOMENTO DEL JUEGO: se jugará AL FINAL de la clase. El juego repasa y refuerza los conceptos principales del tema.";

@@ -841,7 +841,7 @@ async function generateActivityWithOpenRouter({
     const serverRes = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(window.peiAuth ? await window.peiAuth.cabecera() : {}) },
-      body: JSON.stringify({ prompt, model, modo: (dom.modoSelect && dom.modoSelect.value) || "completo", momento: (dom.momentoSelect && dom.momentoSelect.value) || "final" })
+      body: JSON.stringify({ prompt, model, modo: (dom.modoSelect && dom.modoSelect.value) || "completo", momento: (dom.momentoSelect && dom.momentoSelect.value) || "inicio" })
     });
 
     if (serverRes.ok) {
