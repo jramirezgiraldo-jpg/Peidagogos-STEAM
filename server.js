@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const { validarHtml } = require("./validar-html");
 
+const { rateLimit } = require("express-rate-limit");
 const app = express();
 const PORT = process.env.PORT || 10000;
 
@@ -37,6 +38,19 @@ const ORIGENES_PERMITIDOS = [
 ];
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1); // Render pone un proxy delante: sin esto todos compartirían la misma IP
+
+// Límites por IP (gratis, en memoria). Holgados donde un salón comparte la IP del colegio.
+const limite = (windowMs, max) => rateLimit({
+  windowMs, limit: max, standardHeaders: "draft-7", legacyHeaders: false,
+  message: { error: "Demasiadas peticiones. Espera un momento e inténtalo de nuevo." }
+});
+app.use("/a/", limite(60 * 1000, 600));
+app.use("/api/mp/webhook", limite(60 * 1000, 300));
+app.use("/api/generate", limite(10 * 60 * 1000, 30));
+app.use("/api/suggest-keywords", limite(10 * 60 * 1000, 60));
+app.use("/api/suscribirse", limite(15 * 60 * 1000, 10));
+app.use("/api", limite(60 * 1000, 120));
 
 // Cabeceras de seguridad. La CSP completa va en modo "solo informar" (Report-Only): la vista
 // previa de las actividades es un iframe srcdoc que hereda la CSP de la página y una CSP estricta
