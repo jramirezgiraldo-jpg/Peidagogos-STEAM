@@ -119,6 +119,8 @@ async function exigirCupo(req, res, tipo) {
   return cupo; // { ok, usado, limite }
 }
 
+const FORMATOS_ESTRUCTURA_PROPIA = ["piano-interactivo", "lectoescritura-adaptada", "lectoescritura-desde-cero"];
+
 async function llamarIA({ model, temperature, messages, max_tokens }) {
   if (IA_MODELO) model = IA_MODELO;
   const response = await fetch(IA_URL, {
@@ -194,7 +196,8 @@ app.post("/api/generate", async (req, res) => {
     const cupo = await exigirCupo(req, res, "generar");
     if (!cupo) return;
     // Lista blanca: cualquier otro valor se trata como el comportamiento por defecto.
-    const soloJuego = req.body.modo === "juego";
+    // Los formatos con fases propias (piano y lectoescritura) ignoran "solo el juego" (lista blanca de ids).
+    const soloJuego = req.body.modo === "juego" && !FORMATOS_ESTRUCTURA_PROPIA.includes(String(req.body.formato || ""));
     const momento = req.body.momento === "final" ? "final" : "inicio";
     const fraseMomento = momento === "inicio"
       ? "\n\nMOMENTO DEL JUEGO: se jugará AL INICIO de la clase. El juego usa SOLO conceptos previos que los estudiantes ya deberían saber, y NUNCA el contenido nuevo del tema."

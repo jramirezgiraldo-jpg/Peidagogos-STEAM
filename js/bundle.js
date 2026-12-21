@@ -40,6 +40,19 @@ REGLA SUPREMA DE GENERACIÓN Y DESARROLLO (ESTRICTA Y OBLIGATORIA):
 
 // "Solo el juego": reemplaza la fase de lectura y taller (sin tocar los requisitos técnicos que siguen)
 // y la regla pedagógica que habla de ellos.
+// Formatos con fases propias: no admiten "Solo el juego" (la lista debe coincidir con server.js).
+const FORMATOS_ESTRUCTURA_PROPIA = ["piano-interactivo", "lectoescritura-adaptada", "lectoescritura-desde-cero"];
+
+function ajustarModoSegunFormato(activityId) {
+  if (!dom.modoSelect) return;
+  const propia = FORMATOS_ESTRUCTURA_PROPIA.includes(activityId);
+  const opt = dom.modoSelect.querySelector('option[value="juego"]');
+  if (opt) opt.disabled = propia;
+  if (propia) dom.modoSelect.value = "completo";
+  const nota = document.getElementById("modo-nota");
+  if (nota) nota.hidden = !propia;
+}
+
 function textoArmando() {
   const solo = typeof dom !== "undefined" && dom.modoSelect && dom.modoSelect.value === "juego";
   return solo ? "Estamos armando el juego." : "Estamos armando el juego, la lectura y el taller.";
@@ -846,7 +859,7 @@ async function generateActivityWithOpenRouter({
     const serverRes = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(window.peiAuth ? await window.peiAuth.cabecera() : {}) },
-      body: JSON.stringify({ prompt, model, modo: (dom.modoSelect && dom.modoSelect.value) || "completo", momento: (dom.momentoSelect && dom.momentoSelect.value) || "inicio" })
+      body: JSON.stringify({ prompt, model, formato: state.selectedActivityId, modo: (dom.modoSelect && dom.modoSelect.value) || "completo", momento: (dom.momentoSelect && dom.momentoSelect.value) || "inicio" })
     });
 
     if (serverRes.ok) {
@@ -1384,6 +1397,7 @@ function selectActivity(activityId) {
   state.selectedActivityId = activityId;
   const act = ACTIVITIES.find(a => a.id === activityId);
   if (!act) return;
+  ajustarModoSegunFormato(activityId);
 
   // Sincronizar el menú desplegable si cambió desde afuera
   if (dom.activitySelectDropdown && dom.activitySelectDropdown.value !== activityId) {
@@ -1555,7 +1569,7 @@ async function handleGenerateActivity() {
   const act = ACTIVITIES.find(a => a.id === state.selectedActivityId);
   if (!act) { showToast('Elige un juego.', 'warning'); return; }
 
-  const modo = dom.modoSelect && dom.modoSelect.value === "juego" ? "juego" : "completo";
+  const modo = dom.modoSelect && dom.modoSelect.value === "juego" && !FORMATOS_ESTRUCTURA_PROPIA.includes(act.id) ? "juego" : "completo";
   let compiledPrompt = act.buildPrompt({
     topic,
     grade,
