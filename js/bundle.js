@@ -405,7 +405,8 @@ FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
 Define 8 a 12 afirmaciones con justificación.
 
 FASE 2: DESARROLLO DEL INTERACTIVO
-- Lógica de mazo con botones masivos inferiores (Cruz / Check). Toast de justificación al responder.${COMMON_PHASE_3}`
+- Lógica de mazo con botones masivos inferiores (Cruz / Check). Toast de justificación al responder.
+- Salvaguardas obligatorias: guarda el índice de la tarjeta actual y, antes de leer sus datos (respuesta, justificación, texto), comprueba que exista (indice < mazo.length); si no existe, no hagas nada. Cada tarjeta se responde una sola vez (marca la tarjeta como respondida y bloquea Cruz/Check y el deslizamiento mientras se muestra la justificación). Al agotarse la baraja muestra el mensaje final, deshabilita Cruz/Check, ignora cualquier toque o deslizamiento posterior y solo el botón "Jugar de nuevo" reinicia el índice y el puntaje. Nunca llames funciones de la tarjeta si la baraja está vacía.${COMMON_PHASE_3}`
   },
   {
     id: "mision-rescate",
@@ -472,7 +473,8 @@ FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
 Define 3 citas/leyes largas divididas en 5-7 fragmentos.
 
 FASE 2: DESARROLLO DEL INTERACTIVO
-- Panel de casillas vacías y banco de fragmentos con interacción táctil fluida.${COMMON_PHASE_3}`
+- Panel de casillas vacías y banco de fragmentos con interacción táctil fluida.
+- Salvaguardas obligatorias: crea todos los elementos (casillas, fragmentos, botones, mensajes) antes de asignarles eventos y, antes de usar cualquier elemento obtenido con getElementById o querySelector, comprueba que no sea null. Cada fragmento se puede usar una sola vez (al colocarlo, márcalo como usado y deshabilítalo); ignora los toques sobre fragmentos ya usados o sobre casillas ocupadas y comprueba que el índice de la casilla y del fragmento existan. Al completar la frase, bloquea el tablero (ignora todos los toques) hasta pasar a la siguiente o pulsar "Jugar de nuevo"; tras la última frase muestra el mensaje final y no vuelvas a leer datos de la frase siguiente (que ya no existe).${COMMON_PHASE_3}`
   },
   {
     id: "trivia-reloj",
