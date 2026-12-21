@@ -1190,7 +1190,7 @@ async function generateActivityWithOpenRouter({
     throw new Error("No pudimos conectar con Peidagogos. Recarga la página e inténtalo de nuevo.");
   }
 
-  if (onStatus) onStatus("Conectando con OpenRouter...");
+  if (onStatus) onStatus("Peidagogos está creando tu actividad…");
 
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
@@ -1494,34 +1494,34 @@ function updateApiStatusUI() {
   // La pastilla "IA Conectada" ya no se muestra al docente.
   if (!dom.apiStatusPill) return;
   dom.apiStatusPill.className = "api-pill connected";
-  dom.apiStatusPill.innerHTML = `<span class="pulse-dot"></span> IA Conectada`;
-  dom.apiStatusPill.title = "Servidor Peidagogos STEAM con IA conectado";
+  dom.apiStatusPill.innerHTML = `<span class="pulse-dot"></span> Listo`;
+  dom.apiStatusPill.title = "Peidagogos está listo";
   return;
   if (key) {
     dom.apiStatusPill.className = "api-pill connected";
-    dom.apiStatusPill.innerHTML = `<span class="pulse-dot"></span> OpenRouter Conectado (Manual)`;
-    dom.apiStatusPill.title = "Usando clave personalizada guardada localmente";
+    dom.apiStatusPill.innerHTML = `<span class="pulse-dot"></span> Listo`;
+    dom.apiStatusPill.title = "Acceso personal guardado en este navegador";
     dom.apiKeyInput.value = key;
     if (dom.apiKeyHint) {
-      dom.apiKeyHint.innerHTML = `<span style="color:#15803d; font-weight:700;">✓ Usando tu clave manual guardada localmente en este navegador.</span>`;
+      dom.apiKeyHint.innerHTML = `<span style="color:#15803d; font-weight:700;">✓ Usando tu acceso personal guardado en este navegador.</span>`;
     }
   } else if (state.serverHasKey) {
     dom.apiStatusPill.className = "api-pill connected";
-    dom.apiStatusPill.innerHTML = `<span class="pulse-dot"></span> OpenRouter Conectado (Servidor)`;
-    dom.apiStatusPill.title = "Clave de Render configurada en el servidor";
+    dom.apiStatusPill.innerHTML = `<span class="pulse-dot"></span> Listo`;
+    dom.apiStatusPill.title = "Peidagogos está listo";
     dom.apiKeyInput.value = "";
-    dom.apiKeyInput.placeholder = "Usando clave del servidor Render (Opcional: ingresa una para reemplazarla)";
+    dom.apiKeyInput.placeholder = "Peidagogos ya está listo para usar";
     if (dom.apiKeyHint) {
-      dom.apiKeyHint.innerHTML = `<span style="color:#15803d; font-weight:700;">✓ Clave del servidor detectada en Render (OPENROUTER_API_KEY). No es necesario ingresar una clave aquí.</span>`;
+      dom.apiKeyHint.innerHTML = `<span style="color:#15803d; font-weight:700;">✓ Peidagogos ya está listo. No necesitas ingresar nada aquí.</span>`;
     }
   } else {
     dom.apiStatusPill.className = "api-pill disconnected";
-    dom.apiStatusPill.innerHTML = `<span class="pulse-dot"></span> Conectar OpenRouter`;
-    dom.apiStatusPill.title = "Toca para configurar tu clave de OpenRouter";
+    dom.apiStatusPill.innerHTML = `<span class="pulse-dot"></span> Configurar acceso`;
+    dom.apiStatusPill.title = "Toca para configurar tu acceso";
     dom.apiKeyInput.value = "";
-    dom.apiKeyInput.placeholder = "sk-or-v1-xxxxxxxxxxxxxxxxxxxx";
+    dom.apiKeyInput.placeholder = "Código de acceso";
     if (dom.apiKeyHint) {
-      dom.apiKeyHint.innerHTML = `Consíguela en <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--primary); font-weight:700;">openrouter.ai/keys</a>.`;
+      dom.apiKeyHint.innerHTML = `Solicítala al equipo de Peidagogos.`;
     }
   }
 
@@ -1587,7 +1587,7 @@ function attachEvents() {
     const key = getStoredApiKey();
 
     if (false) {
-      showToast("Por favor configura tu clave de OpenRouter en Configuración.", "warning");
+      showToast("Peidagogos no está disponible por ahora. Inténtalo de nuevo en unos minutos.", "warning");
       switchTab("settings");
       return;
     }
@@ -2103,7 +2103,7 @@ async function handleGenerateActivity() {
 
 
   if (false) {
-    showToast("Por favor configura tu clave API de OpenRouter.", "warning");
+    showToast("Peidagogos no está disponible por ahora. Inténtalo de nuevo en unos minutos.", "warning");
     switchTab("settings");
     return;
   }

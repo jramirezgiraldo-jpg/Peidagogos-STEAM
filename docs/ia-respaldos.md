@@ -19,12 +19,14 @@ Si `IA_RESPALDOS` no existe, el comportamiento es el de siempre. Si está mal es
 ## Ejemplos (placeholders, sin claves reales)
 Segundo modelo de Gemini con la misma clave (variable `GEMINI_KEY` ya creada en Render):
 ```
-IA_RESPALDOS=[{"nombre":"gemini-lite","url":"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions","key_env":"GEMINI_KEY","modelo":"<MODELO_GEMINI_ALTERNO>"}]
+IA_RESPALDOS=[{"nombre":"gemini-lite","url":"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions","key_env":"GEMINI_KEY","modelo":"gemini-3.5-flash-lite"}]
 ```
 Groq y OpenRouter como respaldos 1 y 2:
 ```
 IA_RESPALDOS=[{"nombre":"groq","url":"https://api.groq.com/openai/v1/chat/completions","key_env":"GROQ_API_KEY","modelo":"<MODELO_GROQ>"},{"nombre":"openrouter","url":"https://openrouter.ai/api/v1/chat/completions","key_env":"OPENROUTER_RESPALDO_KEY","modelo":"<MODELO_OPENROUTER>"}]
 ```
+Nota: los nombres de modelo cambian con el tiempo (por ejemplo, `gemini-2.5-flash-lite` ya no existe para cuentas nuevas); verifique siempre el nombre vigente en la página del proveedor antes de configurarlo.
+
 Otra clave Gemini de otro proyecto: mismo formato, con otro `key_env`.
 
 ## Aviso honesto
