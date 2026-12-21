@@ -75,7 +75,38 @@ const MENSAJES_LIMITE = {
   sin_sesion: () => "Tu sesión terminó. Vuelve a entrar con tu cuenta."
 };
 
-// Exige una cuenta y descuenta un cupo del día. Responde al navegador si no se puede.
+// Llama a una función de cupo en Supabase con el token del docente.
+function rpcCupo(fn, token, tipo) {
+  return fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ tipo })
+  });
+}
+let avisoSinLectura = false;
+
+// Interpreta la respuesta de cupo: devuelve el cupo si hay, o responde al navegador y devuelve null.
+async function leerCupo(r, res, fn) {
+  if (r.status === 401 || r.status === 403) {
+    res.status(401).json({ error: MENSAJES_LIMITE.sin_sesion(), codigo: "sin_sesion" });
+    return null;
+  }
+  if (!r.ok) {
+    console.error(`${fn} falló:`, r.status, await r.text().catch(() => ""));
+    res.status(503).json({ error: "No se pudo verificar tu cupo. Intenta de nuevo en un momento." });
+    return null;
+  }
+  const cupo = await r.json();
+  if (!cupo.ok) {
+    const msg = (MENSAJES_LIMITE[cupo.motivo] || (() => "No se pudo usar la IA."))(cupo.limite);
+    res.status(cupo.motivo === "sin_sesion" ? 401 : 429).json({ error: msg, codigo: cupo.motivo });
+    return null;
+  }
+  return cupo;
+}
+
+// Exige una cuenta y comprueba que haya cupo SIN descontarlo. El descuento se hace con confirmarCupo
+// cuando la IA ya respondió bien. Si Supabase aún no tiene cupo_disponible, se descuenta antes (modo anterior).
 async function exigirCupo(req, res, tipo) {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     res.status(503).json({ error: "El registro de docentes aún no está configurado en el servidor." });
@@ -88,35 +119,33 @@ async function exigirCupo(req, res, tipo) {
   }
   let r;
   try {
-    r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consumir_cupo`, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ tipo })
-    });
+    r = await rpcCupo("cupo_disponible", token, tipo);
+    if (r.status === 404) {
+      if (!avisoSinLectura) { avisoSinLectura = true; console.warn("Falta cupo_disponible en Supabase (supabase/cupo_lectura.sql): se descuenta el cupo antes de la IA."); }
+      r = await rpcCupo("consumir_cupo", token, tipo);
+      const cupo = await leerCupo(r, res, "consumir_cupo");
+      return cupo ? { token, tipo, cupo, descontado: true } : null;
+    }
   } catch (e) {
     res.status(503).json({ error: "No se pudo verificar tu cuenta. Intenta de nuevo en un momento." });
     return null;
   }
-  if (r.status === 401 || r.status === 403) {
-    res.status(401).json({ error: MENSAJES_LIMITE.sin_sesion(), codigo: "sin_sesion" });
-    return null;
-  }
-  if (!r.ok) {
-    console.error("consumir_cupo falló:", r.status, await r.text().catch(() => ""));
+  const cupo = await leerCupo(r, res, "cupo_disponible");
+  return cupo ? { token, tipo, cupo, descontado: false } : null;
+}
+
+// Descuenta el cupo (atómico) tras una respuesta buena de la IA. Si ya no hay (peticiones simultáneas),
+// responde el límite y devuelve null para no entregar el resultado.
+async function confirmarCupo(ctx, res) {
+  if (ctx.descontado) return ctx.cupo;
+  let r;
+  try {
+    r = await rpcCupo("consumir_cupo", ctx.token, ctx.tipo);
+  } catch (e) {
     res.status(503).json({ error: "No se pudo verificar tu cupo. Intenta de nuevo en un momento." });
     return null;
   }
-  const cupo = await r.json();
-  if (!cupo.ok) {
-    const msg = (MENSAJES_LIMITE[cupo.motivo] || (() => "No se pudo usar la IA."))(cupo.limite);
-    res.status(cupo.motivo === "sin_sesion" ? 401 : 429).json({ error: msg, codigo: cupo.motivo });
-    return null;
-  }
-  return cupo; // { ok, usado, limite }
+  return leerCupo(r, res, "consumir_cupo");
 }
 
 async function llamarIA({ model, temperature, messages, max_tokens }) {
@@ -164,8 +193,8 @@ app.post("/api/suggest-keywords", async (req, res) => {
     const topic = String(req.body.topic || "").slice(0, 300);
     const grade = String(req.body.grade || "").slice(0, 120);
     if (!topic.trim()) return res.status(400).json({ error: "Escribe primero el tema." });
-    const cupo = await exigirCupo(req, res, "sugerir");
-    if (!cupo) return;
+    const ctx = await exigirCupo(req, res, "sugerir");
+    if (!ctx) return;
     const text = await llamarIA({
       model: elegirModelo(req.body.model),
       temperature: 0.5,
@@ -178,6 +207,8 @@ app.post("/api/suggest-keywords", async (req, res) => {
         { role: "user", content: `Tema: ${topic}. Nivel: ${grade}.` }
       ]
     });
+    const cupo = await confirmarCupo(ctx, res);
+    if (!cupo) return;
     res.json({ keywords: text.trim(), cupo });
   } catch (error) {
     console.error("Error en suggest-keywords:", error);
@@ -191,8 +222,8 @@ app.post("/api/generate", async (req, res) => {
     const prompt = String(req.body.prompt || "");
     if (!prompt.trim()) return res.status(400).json({ error: "Falta la descripción de la actividad." });
     if (prompt.length > 60000) return res.status(400).json({ error: "La descripción es demasiado larga." });
-    const cupo = await exigirCupo(req, res, "generar");
-    if (!cupo) return;
+    const ctx = await exigirCupo(req, res, "generar");
+    if (!ctx) return;
     const pedido = {
       model: elegirModelo(req.body.model),
       temperature: 0.3,
@@ -234,6 +265,8 @@ app.post("/api/generate", async (req, res) => {
     }
     if (!revision.ok) console.warn("Se entrega una actividad con avisos:", revision.problemas.join(" | "));
 
+    const cupo = await confirmarCupo(ctx, res);
+    if (!cupo) return;
     res.json({ html: clean, cupo, revisada: revision.ok });
   } catch (error) {
     console.error("Error en generate:", error);
