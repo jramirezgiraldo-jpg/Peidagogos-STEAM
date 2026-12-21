@@ -1,4 +1,5 @@
 const express = require("express");
+const crypto = require("crypto");
 const path = require("path");
 const { validarHtml } = require("./validar-html");
 
@@ -336,10 +337,10 @@ app.get("/a/:codigo", async (req, res) => {
 // (para activar el plan), MP_PRECIO_COP (precio mensual en pesos). Con credenciales de PRUEBA no se cobra nada.
 const MP_URL = process.env.MP_URL || "https://api.mercadopago.com";
 const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN || "";
-const MP_PRECIO_COP = Number(process.env.MP_PRECIO_COP || 40000);
+const MP_PRECIO_COP = Number(process.env.MP_PRECIO_COP || 20000);
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || "";
+const MP_WEBHOOK_SECRET = process.env.MP_WEBHOOK_SECRET || "";
 const SITIO = process.env.SITIO_URL || "https://peidagogos.org";
-const DIAS_POR_PAGO = 33; // un mes + unos días de margen si el cobro se demora
 
 async function mp(ruta, opciones = {}) {
   const r = await fetch(`${MP_URL}${ruta}`, {
@@ -394,44 +395,84 @@ app.post("/api/suscribirse", async (req, res) => {
   res.json({ url: r.datos.init_point });
 });
 
-// Mercado Pago avisa aquí cuando una suscripción cambia o se cobra una cuota. El aviso solo dice QUÉ
-// suscripción mirar: el estado real se vuelve a pedir a Mercado Pago con nuestra clave, así un aviso falso no activa nada.
-async function activarPlan(userId, suscripcionId) {
-  const vence = new Date(Date.now() + DIAS_POR_PAGO * 86400000).toISOString();
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/planes_pro?on_conflict=user_id`, {
-    method: "POST",
-    headers: {
-      apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
-      "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal"
-    },
-    body: JSON.stringify({ user_id: userId, vence_el: vence, suscripcion_mp: suscripcionId, actualizado: new Date().toISOString() })
-  });
-  if (!r.ok) console.error("No se pudo activar el plan:", r.status, await r.text().catch(() => ""));
-  return r.ok;
+// Mercado Pago avisa aquí cuando se cobra una cuota. El aviso va firmado (x-signature) y solo dice QUÉ
+// cobro mirar: el estado real se vuelve a pedir a Mercado Pago con nuestra clave. El plan solo se extiende
+// con un cobro procesado Y aprobado, una única vez por cobro (tabla cobros_mp, ver supabase/cobros_mp.sql).
+const TS_FUTURO_S = 300, TS_PASADO_S = 86400;
+
+function firmaValida(req, id) {
+  const cab = String(req.get("x-signature") || "");
+  const partes = {};
+  for (const t of cab.split(",")) { const i = t.indexOf("="); if (i > 0) partes[t.slice(0, i).trim()] = t.slice(i + 1).trim(); }
+  let ts = Number(partes.ts);
+  const v1 = String(partes.v1 || "").toLowerCase();
+  if (!Number.isFinite(ts) || ts <= 0 || !/^[0-9a-f]{64}$/.test(v1)) return false;
+  if (ts > 1e12) ts = Math.floor(ts / 1000); // milisegundos
+  const ahora = Math.floor(Date.now() / 1000);
+  if (ts > ahora + TS_FUTURO_S || ts < ahora - TS_PASADO_S) return false;
+  const reqId = String(req.get("x-request-id") || "");
+  let manifest = "";
+  if (id) manifest += `id:${id.toLowerCase()};`;
+  if (reqId) manifest += `request-id:${reqId};`;
+  manifest += `ts:${partes.ts};`;
+  const esperado = crypto.createHmac("sha256", MP_WEBHOOK_SECRET).update(manifest).digest();
+  return crypto.timingSafeEqual(esperado, Buffer.from(v1, "hex"));
+}
+
+async function conTope(url, opciones) {
+  return fetch(url, { ...opciones, signal: AbortSignal.timeout(8000) });
 }
 
 app.post("/api/mp/webhook", async (req, res) => {
   try {
-    if (!MP_ACCESS_TOKEN || !SUPABASE_SERVICE_KEY) return res.sendStatus(200);
-    const tipo = String(req.body.type || req.query.type || req.body.topic || req.query.topic || "");
-    const id = String((req.body.data && req.body.data.id) || req.query["data.id"] || req.query.id || "");
-    if (!/^[A-Za-z0-9_-]{5,64}$/.test(id)) return res.sendStatus(200);
-    let suscripcionId = id;
-    if (tipo.includes("authorized_payment")) {
-      const p = await mp(`/authorized_payments/${id}`);
-      if (!p.ok || !p.datos.preapproval_id) return res.sendStatus(200);
-      if (p.datos.status !== "processed") return res.sendStatus(200); // la cuota se cobró de verdad
-      suscripcionId = p.datos.preapproval_id;
-    } else if (!tipo.includes("preapproval")) {
+    if (!MP_ACCESS_TOKEN || !SUPABASE_SERVICE_KEY || !MP_WEBHOOK_SECRET) {
+      console.error("Webhook MP: falta MP_ACCESS_TOKEN, SUPABASE_SERVICE_KEY o MP_WEBHOOK_SECRET");
+      return res.sendStatus(503);
+    }
+    const id = String(req.query["data.id"] || "");
+    const idCuerpo = req.body && req.body.data && req.body.data.id;
+    if (!firmaValida(req, id)) return res.sendStatus(401);
+    if (idCuerpo !== undefined && String(idCuerpo).toLowerCase() !== id.toLowerCase()) return res.sendStatus(401);
+    const tipo = String(req.query.type || req.query.topic || (req.body && (req.body.type || req.body.topic)) || "");
+    if (!tipo.includes("authorized_payment") || !/^[A-Za-z0-9_-]{5,64}$/.test(id)) return res.sendStatus(200);
+    const cobroId = id.toLowerCase();
+    const sb = { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`, "Content-Type": "application/json" };
+    const ya = await conTope(`${SUPABASE_URL}/rest/v1/cobros_mp?select=cobro_id&cobro_id=eq.${encodeURIComponent(cobroId)}`, { headers: sb });
+    if (!ya.ok) { console.error("Webhook MP: Supabase", ya.status); return res.sendStatus(500); }
+    if ((await ya.json().catch(() => [])).length) return res.sendStatus(200);
+
+    const p = await conTope(`${MP_URL}/authorized_payments/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` } });
+    if (p.status === 404) return res.sendStatus(200); // aviso simulado
+    if (!p.ok) { console.error("Webhook MP: authorized_payments", p.status); return res.sendStatus(500); }
+    const c = await p.json().catch(() => ({}));
+    const pago = c.payment || {};
+    if (c.status !== "processed" || pago.status !== "approved" || !c.preapproval_id) return res.sendStatus(200);
+
+    const sr = await conTope(`${MP_URL}/preapproval/${encodeURIComponent(c.preapproval_id)}`, { headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` } });
+    if (sr.status === 404) return res.sendStatus(200);
+    if (!sr.ok) { console.error("Webhook MP: preapproval", sr.status); return res.sendStatus(500); }
+    const s = await sr.json().catch(() => ({}));
+    const ar = s.auto_recurring || {};
+    const monto = Number(c.transaction_amount);
+    const usuario = s.external_reference || "";
+    if (!/^[0-9a-f-]{36}$/i.test(usuario) || c.currency_id !== "COP" || !(monto > 0) || monto !== Number(ar.transaction_amount)) {
+      console.error("Webhook MP: cobro no coincide con la suscripción", cobroId);
       return res.sendStatus(200);
     }
-    const s = await mp(`/preapproval/${suscripcionId}`);
-    if (s.ok && s.datos.status === "authorized" && /^[0-9a-f-]{36}$/i.test(s.datos.external_reference || "")) {
-      await activarPlan(s.datos.external_reference, suscripcionId);
-    }
+    const fecha = new Date(c.debit_date || c.date_created || Date.now());
+    const rr = await conTope(`${SUPABASE_URL}/rest/v1/rpc/registrar_cobro_mp`, {
+      method: "POST", headers: sb,
+      body: JSON.stringify({
+        p_cobro_id: cobroId, p_preapproval_id: String(c.preapproval_id), p_user_id: usuario,
+        p_pago_id: String(pago.id || ""), p_monto: monto, p_moneda: "COP", p_estado_pago: "approved",
+        p_fecha_cobro: (isNaN(fecha) ? new Date() : fecha).toISOString()
+      })
+    });
+    if (!rr.ok) { console.error("Webhook MP: registrar_cobro_mp", rr.status); return res.sendStatus(500); }
+    console.log("Webhook MP: cobro", cobroId, "registrado");
     res.sendStatus(200);
   } catch (e) {
-    console.error("Error en webhook de Mercado Pago:", e);
+    console.error("Error en webhook de Mercado Pago:", e && e.message);
     res.sendStatus(500); // Mercado Pago reintenta
   }
 });
