@@ -121,18 +121,30 @@ async function exigirCupo(req, res, tipo) {
 
 const FORMATOS_ESTRUCTURA_PROPIA = ["piano-interactivo", "lectoescritura-adaptada", "lectoescritura-desde-cero"];
 
+const ESPERAS_REINTENTO_MS = [2000, 5000]; // solo ante 502/503/504 del proveedor de IA
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+
 async function llamarIA({ model, temperature, messages, max_tokens }) {
   if (IA_MODELO) model = IA_MODELO;
-  const response = await fetch(IA_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-      "HTTP-Referer": "https://peidagogos.org",
-      "X-Title": "Peidagogos STEAM",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ model, temperature, max_tokens, messages })
-  });
+  const t0 = Date.now();
+  let response;
+  for (let intento = 0; ; intento++) {
+    response = await fetch(IA_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+        "HTTP-Referer": "https://peidagogos.org",
+        "X-Title": "Peidagogos STEAM",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ model, temperature, max_tokens, messages })
+    });
+    const transitorio = [502, 503, 504].includes(response.status);
+    if (!transitorio || intento >= ESPERAS_REINTENTO_MS.length) break;
+    if (Date.now() - t0 + ESPERAS_REINTENTO_MS[intento] >= TIEMPO_MAX_REINTENTO_MS) break;
+    console.warn("IA respondió", response.status, "- se reintenta en", ESPERAS_REINTENTO_MS[intento], "ms");
+    await dormir(ESPERAS_REINTENTO_MS[intento]);
+  }
   if (!response.ok) {
     let errText = await response.text();
     try {
