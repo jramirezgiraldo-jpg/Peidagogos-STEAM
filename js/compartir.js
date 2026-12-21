@@ -24,6 +24,8 @@
   .pei-share-list{margin-top:16px;border-top:1px solid #e2e8f0;padding-top:10px}
   .pei-share-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:.85rem}
   .pei-share-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pei-share-nota{flex-basis:100%;margin:6px 2px 0;font-size:.8rem;line-height:1.4;color:#64748b}
+  .pei-share-nota b{color:#0a2540}
   #pei-share-full{position:fixed;inset:0;background:#fff;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;color:#0a2540;text-align:center;padding:20px}
   #pei-share-full svg{width:min(70vh,80vw);height:min(70vh,80vw)}
   #pei-share-full b{font-size:clamp(1.2rem,3.4vw,2rem);word-break:break-all}`;
@@ -72,7 +74,8 @@
   function mostrarSoloPro() {
     const c = tarjeta(`
       <h3>Compartir con la clase es del Plan Pro</h3>
-      <p>Con el Plan Pro generas un <b>QR propio para cada actividad</b>: tus estudiantes lo escanean con el celular y juegan, sin instalar nada ni crear cuenta.</p>
+      <p>Con el Plan Pro generas un <b>QR propio para cada actividad</b>. Todos tus estudiantes con acceso a internet pueden entrar a la misma actividad al mismo tiempo desde su celular, solo con escanear el código; no instalan nada ni crean cuenta.</p>
+      <p style="color:#64748b">Estadísticas en vivo: en desarrollo.</p>
       <p><b>10 dólares al mes</b>. Mientras tanto puedes descargar tu actividad y compartir el archivo.</p>
       <div class="pei-share-row"><button class="pei-share-btn" id="pei-share-ok">Ver el Plan Pro</button><button class="pei-share-btn sec" id="pei-share-no">Ahora no</button></div>`);
     c.querySelector("#pei-share-no").addEventListener("click", cerrar);
@@ -153,9 +156,13 @@
     b.id = "pei-share-btn";
     b.className = "btn-action";
     b.title = "Genera un QR y un enlace para que tus estudiantes jueguen desde su celular";
-    b.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3m3 0v1"/></svg><span>Compartir con la clase</span><span class="pei-pro">PRO</span>`;
+    b.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3m3 0v1"/></svg><span>Compartir con la clase (QR)</span><span class="pei-pro">PRO</span>`;
     b.addEventListener("click", compartir);
     descargar.parentNode.insertBefore(b, descargar);
+    const nota = document.createElement("p");
+    nota.className = "pei-share-nota";
+    nota.innerHTML = `<b>Compartir con la clase (Plan Pro):</b> todos tus estudiantes con internet entran a la misma actividad al mismo tiempo desde su celular, al escanear el código. Estadísticas en vivo: en desarrollo.`;
+    descargar.parentNode.appendChild(nota);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
