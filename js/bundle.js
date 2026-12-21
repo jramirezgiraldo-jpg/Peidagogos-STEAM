@@ -100,6 +100,10 @@ DISEÑO QUE NO PAREZCA HECHO CON IA:
 - Íconos solo en SVG simples dibujados a mano en el código, del mismo estilo en todo el recurso.`;
 }
 
+// Salvaguardas de los formatos nuevos (23 a 32): evitan que el juego se rompa con toques repetidos o al terminar.
+const SALVAGUARDAS_JUEGO = `
+- Estado robusto: mientras se muestra la retroalimentación, una animación o el mensaje final, bloquea la interacción (botones con disabled o una variable de estado) para evitar dobles toques. Antes de leer un elemento de un arreglo comprueba que el índice exista; al terminar el juego detén los cronómetros e ignora los toques sobre el tablero hasta "Jugar de nuevo".`;
+
 const ACTIVITIES = [
   {
     id: "sopa-de-letras",
@@ -661,7 +665,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - Pantalla de juego: operación grande en el centro, barra de tiempo por nivel, campo de respuesta con inputmode="decimal" (font-size mínimo 16px para evitar el zoom en celulares) y un teclado numérico propio en pantalla (botones 0-9, coma, borrar y "Comprobar") que funcione con toques y con el teclado físico (Enter comprueba).
 - Acepta coma o punto como separador decimal.
 - Al completar 6 operaciones se pasa al siguiente nivel; si se acaba el tiempo, el nivel continúa sin castigo y la operación cuenta como no resuelta, mostrando la respuesta correcta.
-- Sin imágenes externas ni micrófono. Iconos solo en SVG en línea.${COMMON_PHASE_3}`
+- Sin imágenes externas ni micrófono. Iconos solo en SVG en línea.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
     id: "recta-numerica",
@@ -688,7 +692,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - El estudiante ubica el valor tocando un punto de la recta o arrastrando un marcador (pointerdown, pointermove, pointerup sobre el SVG; convierte la posición del puntero a coordenadas del SVG con getScreenCTM). El SVG lleva touch-action: none.
 - Botón "Comprobar": acepta la respuesta si queda dentro de una tolerancia razonable (por ejemplo, la mitad de la división más pequeña). Si es correcta, muestra el punto exacto en verde; si no, muestra una pista ("está más a la derecha") y permite intentar de nuevo una vez antes de mostrar el lugar correcto.
 - Accesible con teclado: las flechas mueven el marcador y Enter comprueba.
-- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+- Sin imágenes externas ni micrófono.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
     id: "fracciones-visuales",
@@ -715,7 +719,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - Parte 1, Pintar: tocar una parte la pinta o la despinta; botón "Comprobar" verifica que el número de partes pintadas corresponda a la fracción (acepta fracciones equivalentes cuando la figura tenga más partes).
 - Parte 2, Unir: el estudiante toca una figura y luego la fracción correspondiente (no dependas solo de arrastrar, para que funcione en celulares); las parejas correctas quedan unidas y bloqueadas.
 - Las partes del SVG llevan touch-action: none, role="button", tabindex="0" y se activan también con Enter o barra espaciadora.
-- Sin micrófono.${COMMON_PHASE_3}`
+- Sin micrófono.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
     id: "problemas-tienda",
@@ -743,7 +747,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - Los billetes y monedas son botones dibujados con CSS o SVG (rectángulos y círculos con el valor escrito), nunca imágenes.
 - Flujo: el cliente pide; el estudiante toca los productos para agregarlos a la canasta (puede quitarlos), escribe o arma con billetes y monedas el total y luego el cambio. El juego verifica cada paso y da pistas amables ("Revisa la suma de la canasta").
 - Todas las cuentas se calculan en JavaScript para que siempre sean correctas. Formatea los valores con separador de miles colombiano ($ 1.500).
-- Sin micrófono.${COMMON_PHASE_3}`
+- Sin micrófono.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
     id: "linea-tiempo",
@@ -769,7 +773,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - Una línea de tiempo horizontal en PC y vertical en celulares (usa media queries), con 8 casillas vacías numeradas.
 - Las tarjetas aparecen desordenadas. El estudiante toca una tarjeta y luego la casilla donde va (método principal, funciona en celulares); además se puede arrastrar con pointer events. Una tarjeta ubicada se puede devolver tocándola.
 - Botón "Comprobar": marca en verde las tarjetas bien ubicadas y en naranja las que no; las correctas quedan fijas y al acertar se muestra la fecha.
-- Sin mapas, sin imágenes externas y sin micrófono. Iconos solo en SVG en línea.${COMMON_PHASE_3}`
+- Sin mapas, sin imágenes externas y sin micrófono. Iconos solo en SVG en línea.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
     id: "bingo-conceptos",
@@ -797,7 +801,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - Lista del docente: botón "Siguiente definición" que muestra una definición al azar sin repetir, en letra grande para leerla en voz alta, y el historial de definiciones ya leídas (con su término oculto que se revela al tocar "Ver respuesta").
 - Modo de práctica individual: en la pestaña del estudiante también hay un botón "Jugar solo" que muestra las definiciones una a una en pantalla y valida si la casilla tocada es la correcta, con puntos y estrellas.
 - Botón "Imprimir cartones" que genera 6 cartones distintos en una vista para imprimir (@media print).
-- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+- Sin imágenes externas ni micrófono.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
     id: "escalera-preguntas",
@@ -824,7 +828,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - 3 comodines de un solo uso: "50/50" (oculta dos opciones incorrectas), "Pista" (muestra la pista) y "Cambiar pregunta" (salta a una pregunta de reserva del mismo nivel; define 2 de reserva en la Fase 1).
 - Un error no hace perder todo: el estudiante baja un escalón (nunca por debajo del primero), ve la explicación de la respuesta correcta y sigue jugando. El juego termina al llegar a la cima o al responder todas las preguntas.
 - Opciones como botones grandes, accesibles con teclado.
-- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+- Sin imágenes externas ni micrófono.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
     id: "detective-errores",
@@ -851,7 +855,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - Si acierta, aparecen las 3 opciones de corrección; si se equivoca, recibe una pista amable y puede intentar de nuevo (máximo 2 intentos antes de que se resalte el error).
 - Tras elegir la corrección se muestra la explicación y el botón "Siguiente caso". Marcador de casos resueltos.
 - Fragmentos accesibles con teclado (tabindex y Enter).
-- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+- Sin imágenes externas ni micrófono.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
     id: "mapa-conceptual-huecos",
@@ -879,7 +883,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - Interacción: tocar un concepto del banco y luego una caja vacía (método principal); también arrastrar con pointer events. Una caja llena se puede vaciar tocándola.
 - Botón "Comprobar": las cajas correctas se pintan de verde y quedan fijas; las incorrectas vuelven al banco con una pista.
 - Cajas vacías accesibles con teclado (tabindex y Enter).
-- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+- Sin imágenes externas ni micrófono.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
     id: "argumentacion",
@@ -906,7 +910,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - Al elegir, se muestra la retroalimentación de la razón elegida y la de la razón correcta; se suman puntos si acertó. Botón "Siguiente".
 - Al final, un resumen con los tipos de falla que más confundió el estudiante.
 - Opciones accesibles con teclado.
-- Sin imágenes externas ni micrófono.${COMMON_PHASE_3}`
+- Sin imágenes externas ni micrófono.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   }
 ];
 
