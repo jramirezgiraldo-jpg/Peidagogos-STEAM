@@ -23,11 +23,11 @@ const guias = archivos.map(f => {
 const tarjetas = guias.map(g => `<article class="tarjeta" id="${g.id}" data-t="${esc(sinTildes(g.titulo + " " + g.id))}"><div class="num">${g.num}</div><span class="etiqueta">${esc(g.clave)}</span><h2>${esc(g.titulo)}</h2><a class="boton" href="/guias/pdf/${g.pdf}" download>Descargar guía</a></article>`).join("\n");
 const html = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guías gratis para docentes · Peidagogos</title>
-<meta name="description" content="${guias.length} guías en PDF, gratis y listas para imprimir, con estrategias prácticas para tus clases. Descárgalas sin registrarte.">
+<title>Guías para docentes · Peidagogos</title>
+<meta name="description" content="${guias.length} guías en PDF, listas para imprimir, con estrategias prácticas para tus clases. Descárgalas sin registrarte.">
 <link rel="canonical" href="https://peidagogos.org/guias">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Peidagogos"><meta property="og:locale" content="es_CO">
-<meta property="og:title" content="Guías gratis para docentes · Peidagogos"><meta property="og:description" content="${guias.length} guías en PDF, gratis y listas para imprimir, con estrategias prácticas para tus clases.">
+<meta property="og:title" content="Guías para docentes · Peidagogos"><meta property="og:description" content="${guias.length} guías en PDF, listas para imprimir, con estrategias prácticas para tus clases.">
 <meta property="og:url" content="https://peidagogos.org/guias"><meta property="og:image" content="https://peidagogos.org/assets/icon-512.png">
 <link rel="icon" href="/assets/favicon.png">
 <style>
@@ -57,14 +57,14 @@ h1{font-family:Fredoka,Inter,sans-serif;font-weight:600;font-size:clamp(28px,5vw
 .oculta{display:none}
 </style></head><body><div class="cont">
 <a class="marca" href="/"><img src="/assets/pei/pei-neutral-sonrie-normal.svg" alt="" width="34" height="44">Peidagogos <span>STEAM</span></a>
-<h1>Guías gratis para docentes</h1>
+<h1>Guías para docentes</h1>
 <p class="sub">${guias.length} guías en PDF, sin registro y listas para imprimir. Elige una y descárgala.</p>
 <input id="buscar" type="search" placeholder="Busca por tema, por ejemplo: evaluación" aria-label="Buscar guías" autocomplete="off">
 <p id="aviso" class="oculta" role="status">No encontramos guías con esa búsqueda.</p>
 <main class="rejilla" id="lista">
 ${tarjetas}
 </main>
-<section class="llamado"><h2>Crea tu propio juego en peidagogos.org</h2><p>Escribe el tema, elige el grado y recibe una actividad interactiva para tus estudiantes.</p><a href="/">Crear mi juego gratis</a></section>
+<section class="llamado"><h2>Crea tu propio juego en peidagogos.org</h2><p>Escribe el tema, elige el grado y recibe una actividad interactiva para tus estudiantes.</p><a href="/">Crear mi juego</a></section>
 </div>
 <script>
 (function(){var q=document.getElementById("buscar"),t=document.querySelectorAll(".tarjeta"),a=document.getElementById("aviso");
