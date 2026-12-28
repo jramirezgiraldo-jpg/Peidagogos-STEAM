@@ -20,6 +20,8 @@ const guias = archivos.map(f => {
   fs.copyFileSync(path.join(origen, f), path.join(salida, "pdf", pdf));
   return { num: num.padStart(2, "0"), id, clave: ({ATENCION:"Atención",CRITICO:"Crítico",ETICA:"Ética",JOVENES:"Jóvenes",CONEXION:"Conexión",INCLUSION:"Inclusión"})[clave] || clave.charAt(0) + clave.slice(1).toLowerCase(), titulo, pdf };
 });
+// Guías sueltas cuyo PDF ya vive en guias/pdf/
+guias.push({ num:"31", id:"niveles", clave:"Niveles", titulo:"Una actividad en tres niveles", pdf:"31-niveles.pdf" });
 const tarjetas = guias.map(g => `<article class="tarjeta" id="${g.id}" data-t="${esc(sinTildes(g.titulo + " " + g.id))}"><div class="num">${g.num}</div><span class="etiqueta">${esc(g.clave)}</span><h2>${esc(g.titulo)}</h2><a class="boton" href="/guias/pdf/${g.pdf}" download>Descargar guía</a></article>`).join("\n");
 const html = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
