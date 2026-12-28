@@ -1643,8 +1643,25 @@ function attachEvents() {
     marco.setAttribute("sandbox", "allow-scripts allow-modals");
     marco.srcdoc = state.currentHtmlOutput;
     marco.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+    // Sin esto el celular dibuja la pestaña como si fuera un computador: todo diminuto
+    const vista = newWindow.document.createElement("meta");
+    vista.name = "viewport";
+    vista.content = "width=device-width, initial-scale=1";
+    newWindow.document.head.appendChild(vista);
     newWindow.document.body.style.margin = "0";
     newWindow.document.body.appendChild(marco);
+  });
+
+  // Si se recargó la página estando dentro de una actividad, se olvida esa marca
+  if (history.state && history.state.peiFull) history.replaceState(null, "");
+  document.getElementById("open-full-area").addEventListener("click", abrirPantallaCompleta);
+  // "Atrás" del celular sale de la actividad; "Adelante" vuelve a entrar
+  window.addEventListener("popstate", e => {
+    const estaba = dom.previewSection.classList.contains("pei-full");
+    const activa = !!(e.state && e.state.peiFull) && !!state.currentHtmlOutput;
+    ponerPantallaCompleta(activa);
+    // El navegador devuelve el scroll de antes; se lleva a la actividad, con Descargar y Compartir a la vista
+    if (estaba && !activa) requestAnimationFrame(() => requestAnimationFrame(() => dom.previewSection.scrollIntoView({ behavior: "instant" })));
   });
 
   dom.refreshPreviewBtn.addEventListener("click", () => {
@@ -2186,7 +2203,7 @@ async function handleGenerateActivity() {
     
     // Desplazar vista hacia el simulador
     dom.previewSection.scrollIntoView({ behavior: "smooth" });
-    showToast("¡Tu actividad está lista!", "success");
+    if (!dom.previewSection.classList.contains("pei-full")) showToast("¡Tu actividad está lista!", "success");
 
   } catch (err) {
     console.error(err);
@@ -2231,11 +2248,34 @@ function updateGeneratingUI(isGenerating, message = "") {
   }
 }
 
+// Celular (vertical u horizontal): la actividad se abre a pantalla completa, como otra página.
+// Debe coincidir con la consulta de css/styles.css.
+const CONSULTA_CELULAR = "(max-width: 768px), (pointer: coarse) and (max-height: 500px)";
+
+// Solo cambia una clase: el juego no se reinicia al entrar ni al salir
+function ponerPantallaCompleta(activa) {
+  dom.previewSection.classList.toggle("pei-full", activa);
+  document.body.classList.toggle("pei-sin-scroll", activa);
+}
+
+function abrirPantallaCompleta() {
+  if (!window.matchMedia(CONSULTA_CELULAR).matches) return;
+  if (!(history.state && history.state.peiFull)) history.pushState({ peiFull: true }, "");
+  ponerPantallaCompleta(true);
+  showToast("Para salir, usa Atrás.", "info");
+}
+
 function loadIntoPreview(htmlContent) {
   dom.previewSection.classList.remove("hidden");
   
   // Usar srcdoc para aislamiento seguro y ejecución perfecta
-  dom.previewFrame.srcdoc = htmlContent;
+  // Marco nuevo en vez de cambiar el de antes: así no suma un paso al historial
+  // del navegador y un solo "Atrás" sale de la actividad
+  const marco = dom.previewFrame.cloneNode(false);
+  marco.srcdoc = htmlContent;
+  dom.previewFrame.replaceWith(marco);
+  dom.previewFrame = marco;
+  abrirPantallaCompleta();
 }
 
 function setPreviewMode(mode) {
@@ -2322,7 +2362,7 @@ window.loadSavedActivity = function(id) {
   
   switchTab("generator");
   dom.previewSection.scrollIntoView({ behavior: "smooth" });
-  showToast("Aquí está tu actividad.", "success");
+  if (!dom.previewSection.classList.contains("pei-full")) showToast("Aquí está tu actividad.", "success");
 };
 
 window.downloadSavedActivity = function(id) {

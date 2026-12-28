@@ -660,6 +660,30 @@ svg {
   box-shadow: var(--shadow-md);
 }
 
+.pei-tocar { display: none; }
+
+/* Celular: sin teléfono dibujado; la actividad ocupa toda la pantalla (ver CONSULTA_CELULAR en bundle.js) */
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
+  .preview-panel { scroll-margin-top: 120px; padding: 16px 0 0; border: none; box-shadow: none; background: transparent; }
+  .view-toggle { display: none; }
+  .btn-action { min-height: 44px; min-width: 44px; justify-content: center; }
+  .simulator-stage { margin-top: 12px; padding: 0; background: none; border-radius: 0; }
+  #preview-wrapper { position: relative; }
+  .simulator-stage .phone-mockup, .simulator-stage .desktop-view {
+    width: 100%; height: 60vh; max-height: none;
+    border: 1px solid var(--slate-300); border-radius: var(--radius-md); box-shadow: none;
+  }
+  .pei-tocar { display: block; position: absolute; inset: 0; width: 100%; background: transparent; border: 0; cursor: pointer; }
+  .pei-sin-scroll { overflow: hidden; }
+  .pei-full .simulator-stage {
+    position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--white);
+    align-items: stretch; overscroll-behavior: contain;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .pei-full .simulator-stage #preview-iframe { width: 100%; height: 100%; border: 0; border-radius: 0; }
+  .pei-full .pei-tocar { display: none; }
+}
+
 /* Catálogo detallado */
 .catalog-filters {
   display: flex;

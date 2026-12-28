@@ -22,7 +22,7 @@
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0A2540">
   <!-- Estilos 100% integrados sin depender de CDNs externos -->
-  <link rel="stylesheet" href="./css/styles.css?v=3.4">
+  <link rel="stylesheet" href="./css/styles.css?v=3.5">
   <link rel="stylesheet" href="./css/portada.css?v=3">
 </head>
 <body class="pei-fuera">
@@ -329,6 +329,8 @@
         <div class="simulator-stage">
           <div id="preview-wrapper" class="phone-mockup-wrapper">
             <iframe id="preview-iframe" class="phone-mockup" sandbox="allow-scripts allow-modals"></iframe>
+            <!-- Solo en celular: tocar la actividad la vuelve a abrir completa -->
+            <button id="open-full-area" class="pei-tocar" type="button" aria-label="Abrir la actividad"></button>
           </div>
         </div>
 
@@ -548,7 +550,7 @@
   <!-- Lógica auto-contenida (Cero restricciones CORS) -->
   <script src="./js/auth.js?v=2"></script>
   <script src="./js/miniaturas.js?v=2"></script>
-  <script src="./js/bundle.js?v=3.3"></script>
+  <script src="./js/bundle.js?v=3.4"></script>
   <script src="./js/vendor/qrcode.js?v=1"></script>
   <script src="./js/compartir.js?v=3"></script>
   <script src="./js/planes.js?v=1"></script>
