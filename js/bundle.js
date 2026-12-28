@@ -1031,7 +1031,7 @@ function deleteActivityFromHistory(activityId) {
 }
 
 function downloadHtmlFile(fileName, htmlContent) {
-  const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+  const blob = new Blob([adaptarAlCelular(htmlContent)], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -1641,7 +1641,7 @@ function attachEvents() {
     if (!newWindow) return;
     const marco = newWindow.document.createElement("iframe");
     marco.setAttribute("sandbox", "allow-scripts allow-modals");
-    marco.srcdoc = state.currentHtmlOutput;
+    marco.srcdoc = adaptarAlCelular(state.currentHtmlOutput);
     marco.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
     // Sin esto el celular dibuja la pestaña como si fuera un computador: todo diminuto
     const vista = newWindow.document.createElement("meta");
@@ -2272,7 +2272,7 @@ function loadIntoPreview(htmlContent) {
   // Marco nuevo en vez de cambiar el de antes: así no suma un paso al historial
   // del navegador y un solo "Atrás" sale de la actividad
   const marco = dom.previewFrame.cloneNode(false);
-  marco.srcdoc = htmlContent;
+  marco.srcdoc = adaptarAlCelular(htmlContent);
   dom.previewFrame.replaceWith(marco);
   dom.previewFrame = marco;
   abrirPantallaCompleta();
