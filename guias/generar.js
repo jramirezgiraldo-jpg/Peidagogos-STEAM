@@ -22,6 +22,8 @@ const guias = archivos.map(f => {
 });
 // Guías sueltas cuyo PDF ya vive en guias/pdf/
 guias.push({ num:"31", id:"niveles", clave:"Niveles", titulo:"Una actividad en tres niveles", pdf:"31-niveles.pdf" });
+guias.push({ num:"32", id:"memoria-repaso", clave:"Memoria", titulo:"Repaso de 5 minutos para empezar la clase", pdf:"32-repaso.pdf" });
+guias.push({ num:"33", id:"juego", clave:"Juego", titulo:"Tres juegos listos para tu próxima clase", pdf:"33-juego.pdf" });
 const tarjetas = guias.map(g => `<article class="tarjeta" id="${g.id}" data-t="${esc(sinTildes(g.titulo + " " + g.id))}"><div class="num">${g.num}</div><span class="etiqueta">${esc(g.clave)}</span><h2>${esc(g.titulo)}</h2><a class="boton" href="/guias/pdf/${g.pdf}" download>Descargar guía</a></article>`).join("\n");
 const html = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
