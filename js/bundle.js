@@ -164,6 +164,8 @@ FASE 2: DESARROLLO DEL INTERACTIVO (ALGORITMO Y DISEÑO ESTRICTO DE CRUCIGRAMA)
 - Usa SOLO lo que devuelve: juego.filas, juego.columnas, juego.celdas[fila][col] (null = casilla vacía; si no, { letra, numero }, donde numero es null cuando no empieza ninguna palabra) y juego.palabras (cada una { palabra, pista, fila, col, dir: "H" o "V", numero }). Las pistas, el total de aciertos y la condición de victoria salen de juego.palabras (NO de tu lista original). Muestra el número de cada pista con p.numero.
 - La cuadrícula CSS usa repeat(juego.columnas, minmax(0, 1fr)) con width: 100%, gap de 2px como máximo y celdas con aspect-ratio: 1, width: 100% y min-width: 0; recorre todas las filas y columnas. PROHIBIDO dar a las celdas un tamaño fijo en px o con una variable como --cell-size: la cuadrícula completa debe caber a lo ancho en un celular de 360px, sin desplazamiento horizontal.
 
+- ESCRITURA Y VICTORIA (OBLIGATORIO): copia TAL CUAL también conectarCrucigrama. Tú solo pintas la cuadrícula y las pistas; guarda cada <input> en casillas[fila][col] (arreglo 2D) y llama una vez: const control = conectarCrucigrama(juego, casillas, { palabraActiva(p, inputs), palabraResuelta(p, inputs), palabraPendiente(p, inputs), progreso(aciertos, total), victoria() }). Esas funciones solo cambian colores, tachan la pista, actualizan el marcador y muestran el mensaje final. NO agregues tus propios eventos focus, click, input, keydown ni keyup a las casillas y NO llames focus() en ninguna otra parte: al tocar una pista usa control.enfocar(p) y en Jugar de nuevo usa control.reiniciar() y quita los colores. La victoria aparece sola al acertar la última palabra, sin botón de comprobar.
+
 === CÓDIGO OBLIGATORIO (cópialo dentro de tu <script>) ===
 function armarCrucigrama(lista) {
   function limpiar(t) {
@@ -260,6 +262,84 @@ function armarCrucigrama(lista) {
     w.numero = inicio.numero;
   });
   return { filas: mejor.filas, columnas: mejor.columnas, celdas: celdas, palabras: palabras };
+}
+
+function conectarCrucigrama(juego, casillas, avisos) {
+  var activa = null, resueltas = {}, ganado = false;
+  function celdasDe(p) {
+    var lista = [];
+    for (var k = 0; k < p.palabra.length; k++) lista.push(casillas[p.fila + (p.dir === "V" ? k : 0)][p.col + (p.dir === "H" ? k : 0)]);
+    return lista;
+  }
+  function palabrasDe(input) { return juego.palabras.filter(function (p) { return celdasDe(p).indexOf(input) !== -1; }); }
+  function activar(p) {
+    activa = p;
+    if (avisos.palabraActiva) avisos.palabraActiva(p, celdasDe(p));
+  }
+  function limpiar(t) {
+    return String(t).toUpperCase().normalize("NFC").replace(/Ñ/g, "1").normalize("NFD").replace(/[^A-Z1]/g, "").replace(/1/g, "Ñ");
+  }
+  function revisar() {
+    var total = 0;
+    juego.palabras.forEach(function (p, i) {
+      var celdas = celdasDe(p);
+      var escrito = celdas.map(function (x) { return x.value; }).join("");
+      var bien = escrito === p.palabra;
+      if (bien && !resueltas[i] && avisos.palabraResuelta) avisos.palabraResuelta(p, celdas);
+      if (!bien && resueltas[i] && avisos.palabraPendiente) avisos.palabraPendiente(p, celdas);
+      resueltas[i] = bien;
+      if (bien) total++;
+    });
+    if (avisos.progreso) avisos.progreso(total, juego.palabras.length);
+    if (total === juego.palabras.length && !ganado) {
+      ganado = true;
+      if (avisos.victoria) avisos.victoria();
+    }
+  }
+  juego.celdas.forEach(function (fila, f) {
+    fila.forEach(function (celda, c) {
+      if (!celda) return;
+      var input = casillas[f][c];
+      input.removeAttribute("maxlength");
+      // Al entrar a una casilla solo se resalta: aquí nunca se llama a focus().
+      input.addEventListener("focus", function () {
+        var mias = palabrasDe(input);
+        activar(mias.indexOf(activa) !== -1 ? activa : mias[0]);
+        input.select();
+      });
+      // Tocar otra vez la casilla de un cruce cambia entre horizontal y vertical.
+      input.addEventListener("pointerdown", function () {
+        var mias = palabrasDe(input);
+        if (document.activeElement === input && mias.length > 1) activar(mias[(mias.indexOf(activa) + 1) % mias.length]);
+      });
+      input.addEventListener("input", function () {
+        input.value = limpiar(input.value).slice(-1);
+        if (input.value && activa) {
+          var celdas = celdasDe(activa), siguiente = celdas[celdas.indexOf(input) + 1];
+          if (siguiente) siguiente.focus();
+          else input.select();
+        }
+        revisar();
+      });
+      input.addEventListener("keydown", function (e) {
+        if (e.key !== "Backspace" || input.value || !activa) return;
+        var celdas = celdasDe(activa), anterior = celdas[celdas.indexOf(input) - 1];
+        if (!anterior) return;
+        e.preventDefault();
+        anterior.value = "";
+        anterior.focus();
+        revisar();
+      });
+    });
+  });
+  return {
+    enfocar: function (p) { activar(p); celdasDe(p)[0].focus(); activar(p); },
+    reiniciar: function () {
+      juego.celdas.forEach(function (fila, f) { fila.forEach(function (celda, c) { if (celda) casillas[f][c].value = ""; }); });
+      ganado = false;
+      revisar();
+    }
+  };
 }
 === FIN DEL CÓDIGO ===
 - ESTÉTICA DE LA CUADRÍCULA: Usa CSS Grid. IMPORTANTE: Las celdas de la matriz que NO contienen letras deben ser 100% INVISIBLES (background: transparent; border: none; box-shadow: none). SOLO las celdas válidas (que forman parte de una palabra) deben tener fondo blanco, borde oscuro, 'aspect-ratio: 1' y la numeración en la esquina superior izquierda.
