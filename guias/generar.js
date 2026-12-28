@@ -18,7 +18,7 @@ const guias = archivos.map(f => {
   const pdf = `${num.padStart(2, "0")}-${id}.pdf`;
   fs.mkdirSync(path.join(salida, "pdf"), { recursive: true });
   fs.copyFileSync(path.join(origen, f), path.join(salida, "pdf", pdf));
-  return { num: num.padStart(2, "0"), id, clave: clave.charAt(0) + clave.slice(1).toLowerCase(), titulo, pdf };
+  return { num: num.padStart(2, "0"), id, clave: ({ATENCION:"Atención",CRITICO:"Crítico",ETICA:"Ética",JOVENES:"Jóvenes",CONEXION:"Conexión",INCLUSION:"Inclusión"})[clave] || clave.charAt(0) + clave.slice(1).toLowerCase(), titulo, pdf };
 });
 const tarjetas = guias.map(g => `<article class="tarjeta" id="${g.id}" data-t="${esc(sinTildes(g.titulo + " " + g.id))}"><div class="num">${g.num}</div><span class="etiqueta">${esc(g.clave)}</span><h2>${esc(g.titulo)}</h2><a class="boton" href="/guias/pdf/${g.pdf}" download>Descargar guía</a></article>`).join("\n");
 const html = `<!DOCTYPE html>
