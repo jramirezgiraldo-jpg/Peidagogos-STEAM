@@ -11,8 +11,11 @@
     const original = EventTarget.prototype.addEventListener;
     // Un "touchstart/touchmove" que solo anula el gesto impide desplazar (y hasta tocar):
     // no se instala, salvo en juegos que arrastran con "pointermove"
-    const soloAnula = f => typeof f === "function" &&
-      /^function\s*\w*\s*\(\s*(\w+)\s*\)\s*\{\s*\1\.preventDefault\(\);?\s*\}$/.test(String(f));
+    const soloAnula = f => {
+      if (typeof f !== "function") return false;
+      const texto = String(f), llamadas = texto.slice(texto.indexOf("{") + 1).match(/[\w$]+(?=\s*\()/g) || [];
+      return llamadas.includes("preventDefault") && llamadas.every(n => /^(preventDefault|closest|matches|contains|if)$/.test(n));
+    };
     const arrastraConPuntero = () => Array.from(document.scripts).some(s => s.id !== "pei-celular" && /pointermove/.test(s.textContent));
     EventTarget.prototype.addEventListener = function (tipo, funcion) {
       if (/^touch(start|move)$/.test(tipo) && soloAnula(funcion) && !arrastraConPuntero()) return;
@@ -38,10 +41,32 @@
     }
 
     // 2. Lo que sea más ancho que la pantalla se reduce hasta que quepa (luego se amplía con dos dedos)
+    // Una carta que sale volando o una ruleta girando no son "algo que no cabe"
+    const enMovimiento = el => [el, ...el.querySelectorAll("*")].some(e => {
+      const c = getComputedStyle(e);
+      return c.transform !== "none" || c.animationName !== "none";
+    });
+
     function ajustar() {
+      // Los dibujos (mapas, rectas) que se salen de su cuadro se encogen a su ancho
+      document.querySelectorAll("svg[viewBox]").forEach(s => {
+        const p = s.parentElement;
+        if (s.getBoundingClientRect().width > p.clientWidth + 2) Object.assign(s.style, { width: "100%", minWidth: "0", maxWidth: "100%", height: "auto" });
+      });
+      // Tableros que quedan cortados dentro de un cuadro con desplazamiento de lado
+      document.querySelectorAll("body *").forEach(c => {
+        if (!c.clientWidth || c.scrollWidth <= c.clientWidth + 2 || !/auto|scroll/.test(getComputedStyle(c).overflowX)) return;
+        const h = c.firstElementChild;
+        if (!h || h.dataset.peiAjuste || enMovimiento(h) || !(h.querySelector("input,table") || /grid/.test(getComputedStyle(h).display))) return;
+        // Se mide de la pieza más a la izquierda a la más a la derecha (lo centrado se corta por los dos lados)
+        const cajas = Array.from(h.querySelectorAll("*"), e => e.getBoundingClientRect()).filter(r => r.width);
+        const real = Math.max(h.scrollWidth, Math.max(...cajas.map(r => r.right)) - Math.min(...cajas.map(r => r.left)));
+        h.dataset.peiAjuste = "1";
+        h.style.zoom = Math.max(0.5, (c.clientWidth - 8) / real);
+      });
       const ancho = document.documentElement.clientWidth;
       if (!ancho || document.documentElement.scrollWidth <= ancho + 2) return;
-      const medida = el => Math.max(el.offsetWidth || 0, getComputedStyle(el).overflowX === "visible" ? el.scrollWidth : 0);
+      const medida = el => Math.max(el.offsetWidth || 0, getComputedStyle(el).overflowX === "visible" && !enMovimiento(el) ? el.scrollWidth : 0);
       const anchos = Array.from(document.body.querySelectorAll("*")).filter(el => el.offsetWidth && medida(el) > ancho + 2);
       anchos.filter(el => !anchos.some(o => o !== el && el.contains(o))).forEach(el => {
         if (el.dataset.peiAjuste) return;
@@ -61,6 +86,24 @@
     }, { capture: true, passive: true });
     original.call(window, "touchend", e => { if (movio && !seArrastra(e.target)) e.stopPropagation(); }, { capture: true, passive: true });
 
+    // Si se redujo un tablero para que quepa, al escribir en una casilla vuelve a tamaño normal
+    // (se mueve de lado dentro de su cuadro) y al salir se reduce otra vez
+    original.call(document, "focusin", e => {
+      const t = e.target, z = t.closest && t.closest("[data-pei-ajuste]");
+      if (!z || !/^(INPUT|TEXTAREA)$/.test(t.tagName) || !(z.style.zoom < 0.85)) return;
+      z.dataset.peiChico = z.style.zoom;
+      z.style.zoom = 1;
+      z.parentElement.style.overflowX = "auto";
+      setTimeout(() => t.scrollIntoView({ block: "center", inline: "center" }), 60);
+    });
+    original.call(document, "focusout", () => setTimeout(() => {
+      document.querySelectorAll("[data-pei-chico]").forEach(z => {
+        if (z.contains(document.activeElement)) return;
+        z.style.zoom = z.dataset.peiChico;
+        delete z.dataset.peiChico;
+      });
+    }, 150));
+
     let espera;
     const revisar = () => { clearTimeout(espera); espera = setTimeout(() => { liberar(); ajustar(); }, 150); };
     original.call(document, "DOMContentLoaded", () => {
@@ -69,7 +112,11 @@
     });
     original.call(window, "load", revisar);
     original.call(document, "click", revisar, true);
+    // Solo si cambia el ancho (girar el celular): al abrirse el teclado cambia el alto y no debe tocarse nada
+    let anchoAntes = innerWidth;
     original.call(window, "resize", () => {
+      if (innerWidth === anchoAntes) return;
+      anchoAntes = innerWidth;
       document.querySelectorAll("[data-pei-ajuste]").forEach(el => { el.style.zoom = ""; delete el.dataset.peiAjuste; });
       revisar();
     });
