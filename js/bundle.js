@@ -160,7 +160,108 @@ Define exactamente 10 palabras relevantes y redacta 10 pistas educativas claras.
 
 FASE 2: DESARROLLO DEL INTERACTIVO (ALGORITMO Y DISEÑO ESTRICTO DE CRUCIGRAMA)
 - LÓGICA CRÍTICA DE GENERACIÓN: Es un crucigrama clásico. ESTÁ ESTRICTAMENTE PROHIBIDO colocar palabras en diagonal. Las palabras SOLO pueden ir en horizontal (izquierda a derecha) o vertical (arriba a abajo), y DEBEN cruzarse matemáticamente compartiendo letras comunes.
-- AUTO-RECORTE (Bounding Box): Después de cruzar las palabras en una matriz grande, el algoritmo JS DEBE recortar y eliminar TODAS las filas y columnas vacías de los extremos. La matriz final debe ser estrictamente del tamaño del crucigrama para que los cuadros se rendericen grandes.
+- ARMADO DE LA CUADRÍCULA (OBLIGATORIO): copia TAL CUAL, sin cambiar ni resumir nada, la función armarCrucigrama que está al final de este apartado. NO escribas coordenadas a mano ni calcules tú el tamaño de la matriz. Llámala una sola vez con tus 10 pares: const juego = armarCrucigrama([{ palabra: "...", pista: "..." }, ...]). Las palabras deben ser de una sola palabra y compartir letras entre sí.
+- Usa SOLO lo que devuelve: juego.filas, juego.columnas, juego.celdas[fila][col] (null = casilla vacía; si no, { letra, numero }, donde numero es null cuando no empieza ninguna palabra) y juego.palabras (cada una { palabra, pista, fila, col, dir: "H" o "V", numero }). Las pistas, el total de aciertos y la condición de victoria salen de juego.palabras (NO de tu lista original). Muestra el número de cada pista con p.numero.
+- La cuadrícula CSS usa repeat(juego.columnas, minmax(0, 1fr)) con width: 100%, gap de 2px como máximo y celdas con aspect-ratio: 1, width: 100% y min-width: 0; recorre todas las filas y columnas. PROHIBIDO dar a las celdas un tamaño fijo en px o con una variable como --cell-size: la cuadrícula completa debe caber a lo ancho en un celular de 360px, sin desplazamiento horizontal.
+
+=== CÓDIGO OBLIGATORIO (cópialo dentro de tu <script>) ===
+function armarCrucigrama(lista) {
+  function limpiar(t) {
+    return String(t).toUpperCase().normalize("NFC").replace(/Ñ/g, "1").normalize("NFD").replace(/[^A-Z1]/g, "").replace(/1/g, "Ñ");
+  }
+  var base = lista.map(function (x) { return { palabra: limpiar(x.palabra), pista: x.pista }; })
+    .filter(function (x) { return x.palabra.length > 1; })
+    .sort(function (a, b) { return b.palabra.length - a.palabra.length; });
+
+  function intentar(orden) {
+    var mapa = {}, puestas = [];
+    function ver(f, c) { return mapa[f + "," + c]; }
+    function cruces(p, f, c, d) {
+      var df = d === "V" ? 1 : 0, dc = d === "H" ? 1 : 0, n = 0;
+      if (ver(f - df, c - dc) || ver(f + df * p.length, c + dc * p.length)) return -1;
+      for (var k = 0; k < p.length; k++) {
+        var y = f + df * k, x = c + dc * k, celda = ver(y, x);
+        if (celda) {
+          if (celda.letra !== p[k] || celda[d]) return -1;
+          n++;
+        } else if (ver(y - dc, x - df) || ver(y + dc, x + df)) return -1;
+      }
+      return n;
+    }
+    function poner(item, f, c, d) {
+      for (var k = 0; k < item.palabra.length; k++) {
+        var clave = (f + (d === "V" ? k : 0)) + "," + (c + (d === "H" ? k : 0));
+        mapa[clave] = mapa[clave] || { letra: item.palabra[k] };
+        mapa[clave][d] = true;
+      }
+      puestas.push({ palabra: item.palabra, pista: item.pista, fila: f, col: c, dir: d });
+    }
+    var pendientes = orden.slice(), avanzo = true;
+    if (pendientes.length) poner(pendientes.shift(), 0, 0, "H");
+    while (avanzo) {
+      avanzo = false;
+      for (var i = 0; i < pendientes.length; i++) {
+        var p = pendientes[i].palabra, opciones = [];
+        Object.keys(mapa).forEach(function (clave) {
+          var yx = clave.split(",").map(Number);
+          for (var k = 0; k < p.length; k++) {
+            if (p[k] !== mapa[clave].letra) continue;
+            ["H", "V"].forEach(function (d) {
+              var f = yx[0] - (d === "V" ? k : 0), c = yx[1] - (d === "H" ? k : 0);
+              var n = cruces(p, f, c, d);
+              if (n > 0) opciones.push({ f: f, c: c, d: d, n: n + Math.random() });
+            });
+          }
+        });
+        if (opciones.length) {
+          opciones.sort(function (a, b) { return b.n - a.n; });
+          poner(pendientes.splice(i, 1)[0], opciones[0].f, opciones[0].c, opciones[0].d);
+          avanzo = true;
+          i--;
+        }
+      }
+    }
+    // Los límites salen de TODAS las letras de TODAS las palabras, en las dos direcciones.
+    var puntos = Object.keys(mapa).map(function (k) { return k.split(",").map(Number); });
+    var fs = puntos.map(function (p) { return p[0]; }), cs = puntos.map(function (p) { return p[1]; });
+    var minF = Math.min.apply(null, fs), minC = Math.min.apply(null, cs);
+    return { puestas: puestas, mapa: mapa, minF: minF, minC: minC,
+      filas: Math.max.apply(null, fs) - minF + 1, columnas: Math.max.apply(null, cs) - minC + 1 };
+  }
+
+  // Varios intentos: gana el que coloca más palabras y, entre iguales, el menos ancho.
+  function nota(r) { return r.puestas.length * 10000 - Math.max(r.columnas, r.filas) * 10 - r.columnas; }
+  var mejor = intentar(base);
+  for (var t = 0; t < 150; t++) {
+    var orden = base.slice();
+    for (var i = orden.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), aux = orden[i];
+      orden[i] = orden[j]; orden[j] = aux;
+    }
+    var r = intentar(orden);
+    if (nota(r) > nota(mejor)) mejor = r;
+  }
+
+  var celdas = [];
+  for (var f = 0; f < mejor.filas; f++) {
+    celdas.push([]);
+    for (var c = 0; c < mejor.columnas; c++) {
+      var celda = mejor.mapa[(f + mejor.minF) + "," + (c + mejor.minC)];
+      celdas[f].push(celda ? { letra: celda.letra, numero: null } : null);
+    }
+  }
+  var palabras = mejor.puestas.map(function (w) {
+    return { palabra: w.palabra, pista: w.pista, fila: w.fila - mejor.minF, col: w.col - mejor.minC, dir: w.dir };
+  }).sort(function (a, b) { return a.fila - b.fila || a.col - b.col; });
+  var numero = 0;
+  palabras.forEach(function (w) {
+    var inicio = celdas[w.fila][w.col];
+    if (!inicio.numero) inicio.numero = ++numero;
+    w.numero = inicio.numero;
+  });
+  return { filas: mejor.filas, columnas: mejor.columnas, celdas: celdas, palabras: palabras };
+}
+=== FIN DEL CÓDIGO ===
 - ESTÉTICA DE LA CUADRÍCULA: Usa CSS Grid. IMPORTANTE: Las celdas de la matriz que NO contienen letras deben ser 100% INVISIBLES (background: transparent; border: none; box-shadow: none). SOLO las celdas válidas (que forman parte de una palabra) deben tener fondo blanco, borde oscuro, 'aspect-ratio: 1' y la numeración en la esquina superior izquierda.
 - Diseño Mobile-First: Gestionar entradas para evitar el zoom automático en celulares (font-size: 16px).
 - Interacción: Tocar una casilla resalta la palabra activa. Auto-avance de foco al escribir. Aceptar solo mayúsculas.
