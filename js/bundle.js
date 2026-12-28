@@ -332,6 +332,13 @@ function conectarCrucigrama(juego, casillas, avisos) {
       });
     });
   });
+  // La cuadrícula se ajusta al ancho del celular: ningún contenedor puede ensancharse por culpa de ella.
+  juego.celdas.forEach(function (fila, f) {
+    fila.forEach(function (celda, c) {
+      if (!celda) return;
+      for (var nodo = casillas[f][c]; nodo && nodo !== document.body; nodo = nodo.parentElement) nodo.style.minWidth = "0";
+    });
+  });
   return {
     enfocar: function (p) { activar(p); celdasDe(p)[0].focus(); activar(p); },
     reiniciar: function () {
