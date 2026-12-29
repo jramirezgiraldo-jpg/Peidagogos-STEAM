@@ -23,6 +23,33 @@ function nombresDefinidos(codigo) {
   return n;
 }
 
+const DEL_NAVEGADOR = new Set(["requestAnimationFrame", "cancelAnimationFrame", "getComputedStyle", "matchMedia",
+  "addEventListener", "removeEventListener", "dispatchEvent", "postMessage", "scrollTo", "scrollBy", "scroll",
+  "focus", "blur", "open", "close", "stop", "alert", "confirm", "prompt", "print", "fetch", "super", "if", "for",
+  "while", "switch", "return", "catch", "function", "await"]);
+
+function llamadasSinDefinir(codigo) {
+  const definidos = nombresDefinidos(codigo);
+  // También cuentan los parámetros (una función que se recibe y se llama) y las clases.
+  for (const m of codigo.matchAll(/(?:function\b[^(]*\(([^)]*)\)|\(([^()]*)\)\s*=>|\b([A-Za-z_$][\w$]*)\s*=>|\bclass\s+([A-Za-z_$][\w$]*))/g)) {
+    (m[1] || m[2] || m[3] || m[4] || "").split(",").forEach(x => { const t = x.split("=")[0].replace(/[^\w$]/g, ""); if (t) definidos.add(t); });
+  }
+  const faltan = new Set();
+  for (const m of codigo.matchAll(/^[ \t]*([A-Za-z_$][\w$]*)\([^()\n]*\);[ \t]*$/gm)) {
+    const n = m[1];
+    if (!definidos.has(n) && !DEL_NAVEGADOR.has(n) && !(n in globalThis)) faltan.add(n);
+  }
+  return [...faltan];
+}
+
+// onclick="ir(${opcion.destino})" con destino de texto produce ir(fin-bueno), que falla al tocar.
+function textoSinComillas(h) {
+  for (const m of h.matchAll(/\bonclick=\\?"[\w$]+\(\s*\$\{\s*[\w$]+\.([\w$]+)\s*\}/g)) {
+    if (new RegExp(`\\b${m[1]}["']?\\s*:\\s*["'\`]`).test(h)) return true;
+  }
+  return false;
+}
+
 function validarHtml(html, opciones = {}) {
   const problemas = [];
   const h = String(html || "");
@@ -49,6 +76,11 @@ function validarHtml(html, opciones = {}) {
     }
   }
   if (faltan.size) problemas.push(`botones que llaman funciones que no existen: ${[...faltan].slice(0, 5).join(", ")}`);
+
+  // Funciones que se llaman solas en una línea y no están definidas en ninguna parte.
+  const sueltas = llamadasSinDefinir(codigo);
+  if (sueltas.length) problemas.push(`se llaman funciones que no existen: ${sueltas.slice(0, 5).join(", ")}`);
+  if (textoSinComillas(h)) problemas.push("un botón recibe un texto sin comillas en onclick");
 
   return { ok: problemas.length === 0, problemas };
 }

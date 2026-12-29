@@ -429,7 +429,7 @@ Crea una historia interactiva con al menos 8 nodos (1 inicio, intermedios de 2-3
 FASE 2: DESARROLLO DEL INTERACTIVO
 - Estructura JSON (id, texto, target_id, puntos) y renderizado dinámico.
 - Tarjeta central clara, botones de decisión amplios y táctiles.
-- Pantallas Finales: Exitoso o Aprendizaje/Fracaso con nota de 1.0 a 5.0 y botón reiniciar.${COMMON_PHASE_3}`
+- Conecta los botones de decisión con addEventListener (nunca pongas el destino dentro de un atributo onclick). Comprueba que todos los destinos existan, incluido el botón que lleva a la pantalla final.\n- Pantallas Finales: Exitoso o Aprendizaje/Fracaso con nota de 1.0 a 5.0 y botón reiniciar.${COMMON_PHASE_3}`
   },
   {
     id: "tap-and-sort",
@@ -477,7 +477,7 @@ Genera 4 salas secuenciales. Cada sala con un acertijo retador. La respuesta DEB
 
 FASE 2: REQUISITOS TÉCNICOS
 - Estructura: Área de Acertijo, Display (_ _ _ _) y Teclado Keypad (0-9). PROHIBIDO usar inputs nativos.
-- Validación: Éxito (Siguiente sala). Fallo (Shake, limpia display). Calificación 1.0 a 5.0.${COMMON_PHASE_3}`
+- Cada acertijo tiene una sola respuesta numérica posible y se entiende de una única forma: di exactamente qué se debe contar o calcular. El enunciado nunca incluye la respuesta, ni ejemplos con los mismos números que la revelen.\n- Validación: Éxito (Siguiente sala). Fallo (Shake, limpia display). Calificación 1.0 a 5.0.${COMMON_PHASE_3}`
   },
   {
     id: "completar-parrafo",
@@ -1073,6 +1073,7 @@ FASE 2: DESARROLLO DEL INTERACTIVO
 - Interacción: tocar un concepto del banco y luego una caja vacía (método principal); también arrastrar con pointer events. Una caja llena se puede vaciar tocándola.
 - Botón "Comprobar": las cajas correctas se pintan de verde y quedan fijas; las incorrectas vuelven al banco con una pista.
 - Cajas vacías accesibles con teclado (tabindex y Enter).
+- Define todas las funciones que llames; no llames ninguna que no hayas escrito.
 - Sin imágenes externas ni micrófono.${SALVAGUARDAS_JUEGO}${COMMON_PHASE_3}`
   },
   {
