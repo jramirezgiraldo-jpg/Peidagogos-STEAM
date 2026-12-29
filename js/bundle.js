@@ -473,11 +473,20 @@ INSTRUCCIÓN: [${instruction || "Resuelve los acertijos para obtener el código 
 Actúa como Desarrollador Frontend Senior.
 
 FASE 1: CONTENIDO EDUCATIVO
-Genera 4 salas secuenciales. Cada sala con un acertijo retador. La respuesta DEBE ser un código de 3-4 dígitos.
+Genera 4 salas secuenciales sobre el tema. Cada sala tiene una historia de máximo 2 frases y 3 preguntas cortas y claras. Cada pregunta tiene 3 opciones numeradas 1, 2 y 3, de las cuales solo una es correcta. El código de la sala son los números de las 3 opciones correctas, en orden (3 dígitos).
+Ejemplo del estilo (de otro tema, no lo copies):
+"Candado 1. ¿Qué le pasa al agua cuando hierve? 1) Se congela 2) Se vuelve vapor 3) Se vuelve sólida"
+"Candado 2. ¿De dónde sale la lluvia? 1) De las nubes 2) De las piedras 3) Del viento"
+"Candado 3. ¿Qué es el hielo? 1) Agua gaseosa 2) Agua líquida 3) Agua sólida"  → código 213
+Reglas del contenido:
+- La posición de la respuesta correcta cambia de una pregunta a otra.
+- Nada de contar letras, dar valores a las letras ni sumas resueltas. Nada de anotaciones tuyas dentro del texto.
+- La pantalla nunca muestra el código ni dice cuál opción es la correcta antes de acertar.
 
 FASE 2: REQUISITOS TÉCNICOS
-- Estructura: Área de Acertijo, Display (_ _ _ _) y Teclado Keypad (0-9). PROHIBIDO usar inputs nativos.
-- Cada acertijo tiene una sola respuesta numérica posible y se entiende de una única forma: di exactamente qué se debe contar o calcular. El enunciado nunca incluye la respuesta, ni ejemplos con los mismos números que la revelen.\n- Validación: Éxito (Siguiente sala). Fallo (Shake, limpia display). Calificación 1.0 a 5.0.${COMMON_PHASE_3}`
+- Estructura: las 3 preguntas de la sala (el número de cada opción va escrito en su texto y las opciones no son botones), Display (_ _ _) y Teclado Keypad (0-9). PROHIBIDO usar inputs nativos.
+- Define las salas en un arreglo de JavaScript y calcula el código a partir del número de la opción correcta de cada pregunta.
+- Validación: Éxito (Siguiente sala). Fallo (Shake, limpia display y da una pista que no revele números). Calificación 1.0 a 5.0.${COMMON_PHASE_3}`
   },
   {
     id: "completar-parrafo",
