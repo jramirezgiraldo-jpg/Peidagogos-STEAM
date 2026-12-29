@@ -2288,6 +2288,21 @@ function closePromptModal() {
   dom.promptModal.classList.remove("flex");
 }
 
+// Lo que el docente elige para los ritmos de su salón. Sin elegir nada, el pedido no cambia.
+const RITMOS = {
+  apoyo: "CON APOYO (estudiantes que van más despacio): frases cortas y palabras sencillas, menos opciones o distractores, pistas siempre disponibles, sin límite de tiempo, intentos ilimitados y letra grande.",
+  reto: "RETO (estudiantes que van más rápido): preguntas de aplicar y razonar (no solo recordar), opciones falsas creíbles, sin pistas automáticas y un punto extra por acertar al primer intento. Sin usar temas que el grado no ha visto."
+};
+
+function ajusteDeRitmo() {
+  const n = Number(document.getElementById("cantidad-select")?.value) || 0;
+  const nivel = RITMOS[document.getElementById("dificultad-select")?.value];
+  if (!n && !nivel) return "";
+  return "\n\nAJUSTE DEL DOCENTE (tiene prioridad sobre las cantidades y la dificultad indicadas antes):" +
+    (n ? `\n- El juego tiene en total ${n} preguntas, retos o elementos por resolver (palabras, parejas, casos, casillas o salas, según el juego), ni más ni menos. Ajusta a esa cantidad el marcador, la calificación, el tablero y el texto de la instrucción.` : "") +
+    (nivel ? `\n- Nivel de dificultad del juego: ${nivel}` : "");
+}
+
 async function handleGenerateActivity() {
   const topic = dom.topicInput.value.trim();
   const grade = dom.gradeSelect.value;
@@ -2341,6 +2356,7 @@ async function handleGenerateActivity() {
     });
   }
   if (modo === "juego") compiledPrompt = quitarLecturaYTaller(compiledPrompt);
+  if (!FORMATOS_ESTRUCTURA_PROPIA.includes(act.id)) compiledPrompt += ajusteDeRitmo();
 
   try {
     state.isGenerating = true;
