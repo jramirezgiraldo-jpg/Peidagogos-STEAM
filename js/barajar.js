@@ -22,6 +22,8 @@
       const hijos = Array.from(caja.children).filter(h => !/^(SCRIPT|STYLE|BR)$/.test(h.tagName));
       const opciones = hijos.filter(h => esOpcion(h) && !APARTE.test(texto(h)));
       if (opciones.length < 2 || opciones.length > 6) return;
+      // Las opciones numeradas ("1) ...") se dejan en orden: el número puede formar parte de un código
+      if (opciones.some(o => /^\d[).:\-](?!\d)/.test(texto(o)))) return;
       if (!NOMBRE.test(nombre(caja)) && !opciones.every(o => NOMBRE.test(nombre(o)))) return;
       // Ni teclados (una sola letra o cifra) ni verdadero/falso, que tienen su orden natural
       if (opciones.every(o => texto(o).length < 2) || opciones.some(o => /^(verdadero|falso|sí|si|no)$/i.test(texto(o)))) return;

@@ -627,33 +627,14 @@ svg {
   overflow: hidden;
 }
 
-/* Marco iPhone */
-.phone-mockup-wrapper {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-}
-
-.phone-mockup {
-  width: 390px;
-  height: 720px;
-  max-height: 80vh;
-  border: 12px solid #1e293b;
-  border-radius: 44px;
-  background: var(--white);
-  box-shadow: var(--shadow-xl);
-  overflow: hidden;
-  position: relative;
-}
-
 .desktop-view-wrapper {
   width: 100%;
 }
 
 .desktop-view {
   width: 100%;
-  height: 720px;
-  max-height: 80vh;
+  height: calc(100vh - 32px);
+  min-height: 480px;
   border: 1px solid var(--slate-300);
   border-radius: var(--radius-lg);
   background: var(--white);
@@ -665,12 +646,12 @@ svg {
 /* Celular: sin teléfono dibujado; la actividad ocupa toda la pantalla (ver CONSULTA_CELULAR en bundle.js) */
 @media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
   .preview-panel { scroll-margin-top: 120px; padding: 16px 0 0; border: none; box-shadow: none; background: transparent; }
-  .view-toggle { display: none; }
+  #full-screen-btn { display: none; }
   .btn-action { min-height: 44px; min-width: 44px; justify-content: center; }
   .simulator-stage { margin-top: 12px; padding: 0; background: none; border-radius: 0; }
   #preview-wrapper { position: relative; }
-  .simulator-stage .phone-mockup, .simulator-stage .desktop-view {
-    width: 100%; height: 60vh; max-height: none;
+  .simulator-stage .desktop-view {
+    width: 100%; height: 60vh; min-height: 0; max-height: none;
     border: 1px solid var(--slate-300); border-radius: var(--radius-md); box-shadow: none;
   }
   .pei-tocar { display: block; position: absolute; inset: 0; width: 100%; background: transparent; border: 0; cursor: pointer; }
@@ -890,10 +871,6 @@ svg {
   }
   .simulator-stage {
     padding: 12px;
-  }
-  .phone-mockup {
-    width: 100%;
-    border-width: 8px;
   }
 }
 

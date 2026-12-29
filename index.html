@@ -22,7 +22,7 @@
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0A2540">
   <!-- Estilos 100% integrados sin depender de CDNs externos -->
-  <link rel="stylesheet" href="./css/styles.css?v=3.5">
+  <link rel="stylesheet" href="./css/styles.css?v=3.6">
   <link rel="stylesheet" href="./css/portada.css?v=3">
 </head>
 <body class="pei-fuera">
@@ -294,16 +294,10 @@
 
           <div class="preview-actions">
             
-            <div class="view-toggle">
-              <button id="preview-mode-mobile" class="view-toggle-btn active">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-                <span>Celular</span>
-              </button>
-              <button id="preview-mode-desktop" class="view-toggle-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-                <span>Computador</span>
-              </button>
-            </div>
+            <button id="full-screen-btn" class="btn-action" type="button" title="Ver la actividad a pantalla completa (se sale con Esc)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+              <span>Pantalla completa</span>
+            </button>
 
             <button id="refresh-preview-btn" class="btn-action" title="Reiniciar juego">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -327,8 +321,8 @@
         </div>
 
         <div class="simulator-stage">
-          <div id="preview-wrapper" class="phone-mockup-wrapper">
-            <iframe id="preview-iframe" class="phone-mockup" sandbox="allow-scripts allow-modals"></iframe>
+          <div id="preview-wrapper" class="desktop-view-wrapper">
+            <iframe id="preview-iframe" class="desktop-view" sandbox="allow-scripts allow-modals" allowfullscreen></iframe>
             <!-- Solo en celular: tocar la actividad la vuelve a abrir completa -->
             <button id="open-full-area" class="pei-tocar" type="button" aria-label="Abrir la actividad"></button>
           </div>
@@ -551,8 +545,8 @@
   <script src="./js/auth.js?v=2"></script>
   <script src="./js/miniaturas.js?v=2"></script>
   <script src="./js/celular.js?v=2"></script>
-  <script src="./js/barajar.js?v=1"></script>
-  <script src="./js/bundle.js?v=4.1"></script>
+  <script src="./js/barajar.js?v=2"></script>
+  <script src="./js/bundle.js?v=4.2"></script>
   <script src="./js/vendor/qrcode.js?v=1"></script>
   <script src="./js/compartir.js?v=3"></script>
   <script src="./js/planes.js?v=1"></script>

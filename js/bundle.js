@@ -1564,7 +1564,6 @@ const state = {
   currentHtmlOutput: "",
   currentActivityMetadata: null,
   isGenerating: false,
-  previewMode: "mobile", // "mobile" o "desktop"
   searchQuery: "",
   serverHasKey: false,
   elapsedSeconds: 0,
@@ -1604,8 +1603,6 @@ function cacheDom() {
   dom.previewSection = document.getElementById("preview-section");
   dom.previewFrame = document.getElementById("preview-iframe");
   dom.previewWrapper = document.getElementById("preview-wrapper");
-  dom.previewModeMobileBtn = document.getElementById("preview-mode-mobile");
-  dom.previewModeDesktopBtn = document.getElementById("preview-mode-desktop");
   dom.downloadBtn = document.getElementById("download-btn");
   dom.copyHtmlBtn = document.getElementById("copy-html-btn");
   dom.openNewTabBtn = document.getElementById("open-new-tab-btn");
@@ -1815,8 +1812,7 @@ function attachEvents() {
   dom.generateBtn.addEventListener("click", handleGenerateActivity);
 
   // Controles del simulador
-  dom.previewModeMobileBtn.addEventListener("click", () => setPreviewMode("mobile"));
-  dom.previewModeDesktopBtn.addEventListener("click", () => setPreviewMode("desktop"));
+  document.getElementById("full-screen-btn").addEventListener("click", () => dom.previewFrame.requestFullscreen?.());
 
   dom.downloadBtn.addEventListener("click", () => {
     if (!state.currentHtmlOutput) return;
@@ -2475,22 +2471,6 @@ function loadIntoPreview(htmlContent) {
   dom.previewFrame.replaceWith(marco);
   dom.previewFrame = marco;
   abrirPantallaCompleta();
-}
-
-function setPreviewMode(mode) {
-  state.previewMode = mode;
-  const isMobile = mode === "mobile";
-  
-  dom.previewWrapper.className = isMobile 
-    ? "phone-mockup-wrapper" 
-    : "desktop-view-wrapper";
-
-  dom.previewFrame.className = isMobile 
-    ? "phone-mockup" 
-    : "desktop-view";
-
-  dom.previewModeMobileBtn.classList.toggle("active", isMobile);
-  dom.previewModeDesktopBtn.classList.toggle("active", !isMobile);
 }
 
 function renderSavedActivities() {
