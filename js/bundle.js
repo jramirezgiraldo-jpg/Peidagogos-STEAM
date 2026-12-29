@@ -1038,7 +1038,7 @@ ${keywords ? `PALABRAS CLAVE SUGERIDAS: [${keywords}]` : ""}
 Actúa como un desarrollador frontend senior.
 
 FASE 1: GENERACIÓN DE CONTENIDO EDUCATIVO
-- Define 8 casos del tema: textos cortos, cálculos paso a paso o procedimientos. Cada caso tiene EXACTAMENTE un error (un dato, un paso o una afirmación falsa), 3 opciones de corrección (una correcta) y una explicación breve. Asegúrate de que el resto del caso sea correcto.
+- Define 8 casos del tema: textos cortos, cálculos paso a paso o procedimientos. Cada caso tiene EXACTAMENTE un error (un dato, un paso o una afirmación falsa), 3 opciones de corrección (una correcta) y una explicación breve. Asegúrate de que el resto del caso sea correcto. El error va en una posición distinta en cada caso (también en el primer o segundo fragmento) y la opción correcta no siempre es la primera.
 
 FASE 2: DESARROLLO DEL INTERACTIVO
 - Cada caso se divide en fragmentos (frases, renglones o pasos) que son botones tocables. El estudiante toca el fragmento que cree que tiene el error.
