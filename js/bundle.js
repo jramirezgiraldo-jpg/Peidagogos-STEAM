@@ -485,8 +485,8 @@ Reglas del contenido:
 
 FASE 2: REQUISITOS TÉCNICOS
 - Cada sala es UNA sola pantalla: las 3 preguntas se ven JUNTAS y debajo está un único teclado; el estudiante escribe los 3 dígitos y pulsa OK una vez para pasar de sala.
-- Estructura: las 3 preguntas de la sala (el número de cada opción va escrito en su texto y las opciones no son botones), Display (_ _ _) y Teclado Keypad (0-9). PROHIBIDO usar inputs nativos.
-- Define las salas en un arreglo de JavaScript y calcula el código a partir del número de la opción correcta de cada pregunta.
+- Estructura: las 3 preguntas de la sala (cada opción muestra su número y las opciones no son botones), Display (_ _ _) y Teclado Keypad (0-9). PROHIBIDO usar inputs nativos.
+- Define las salas en un arreglo de JavaScript: en cada pregunta las opciones van SIN número y con la correcta marcada. Al iniciar, el código del juego DEBE barajar las opciones de cada pregunta (Math.random), numerarlas 1, 2 y 3 en ese orden y calcular el código de la sala con la posición donde quedó la correcta.
 - Validación: Éxito (Siguiente sala). Fallo (Shake, limpia display y da una pista que no revele números). Calificación 1.0 a 5.0.${COMMON_PHASE_3}`
   },
   {
