@@ -484,6 +484,7 @@ Reglas del contenido:
 - La pantalla nunca muestra el código ni dice cuál opción es la correcta antes de acertar.
 
 FASE 2: REQUISITOS TÉCNICOS
+- Cada sala es UNA sola pantalla: las 3 preguntas se ven JUNTAS y debajo está un único teclado; el estudiante escribe los 3 dígitos y pulsa OK una vez para pasar de sala.
 - Estructura: las 3 preguntas de la sala (el número de cada opción va escrito en su texto y las opciones no son botones), Display (_ _ _) y Teclado Keypad (0-9). PROHIBIDO usar inputs nativos.
 - Define las salas en un arreglo de JavaScript y calcula el código a partir del número de la opción correcta de cada pregunta.
 - Validación: Éxito (Siguiente sala). Fallo (Shake, limpia display y da una pista que no revele números). Calificación 1.0 a 5.0.${COMMON_PHASE_3}`
