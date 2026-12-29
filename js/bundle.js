@@ -2292,8 +2292,16 @@ function closePromptModal() {
 
 // Lo que el docente elige para los ritmos de su salón. Sin elegir nada, el pedido no cambia.
 const RITMOS = {
-  apoyo: "CON APOYO (estudiantes que van más despacio): frases cortas y palabras sencillas, menos opciones o distractores, pistas siempre disponibles, sin límite de tiempo, intentos ilimitados y letra grande.",
-  reto: "RETO (estudiantes que van más rápido): preguntas de aplicar y razonar (no solo recordar), opciones falsas creíbles, sin pistas automáticas y un punto extra por acertar al primer intento. Sin usar temas que el grado no ha visto."
+  apoyo: `CON APOYO (estudiantes que van más despacio).
+  * Cada pregunta o reto pide RECONOCER una sola idea, con una frase de máximo 12 palabras.
+  * Máximo 3 opciones, con diferencias muy claras entre sí.
+  * Pista visible en cada pregunta, sin cronómetro (quítalo aunque el juego lo pida), intentos ilimitados y letra grande.
+  * Ejemplo del nivel: "¿Con qué se hace una pared?" Ladrillos / Nubes / Agua.`,
+  reto: `RETO (estudiantes que van más rápido). Las preguntas fáciles de una sola idea están PROHIBIDAS.
+  * Cada pregunta o reto plantea una situación nueva de 2 o 3 frases y obliga a comparar, predecir qué pasaría, hallar la causa o relacionar dos ideas. Nada de "¿qué es...?" ni "¿qué usas para...?".
+  * Todas las opciones falsas son creíbles: son errores que un buen estudiante podría cometer. Ninguna absurda.
+  * Sin pistas automáticas y un punto extra por acertar al primer intento.
+  * Ejemplo del nivel: "En una fábrica se daña la portería y entra cualquiera con cualquier cosa. ¿Qué es lo primero que se afectaría?" El control de lo que sale y entra / La cantidad de luz / El color de las paredes; escribe opciones aún más cercanas entre sí que estas.`
 };
 
 function ajusteDeRitmo() {
@@ -2302,7 +2310,7 @@ function ajusteDeRitmo() {
   if (!n && !nivel) return "";
   return "\n\nAJUSTE DEL DOCENTE (tiene prioridad sobre las cantidades y la dificultad indicadas antes):" +
     (n ? `\n- El juego tiene en total ${n} preguntas, retos o elementos por resolver (palabras, parejas, casos, casillas o salas, según el juego), ni más ni menos. Ajusta a esa cantidad el marcador, la calificación, el tablero y el texto de la instrucción.` : "") +
-    (nivel ? `\n- Nivel de dificultad del juego: ${nivel}` : "");
+    (nivel ? `\n- Nivel de dificultad del juego: ${nivel}\n  La dificultad cambia CÓMO se pregunta, no qué temas se usan: si el juego es de saberes previos, sigue sin usar el vocabulario nuevo del tema.` : "");
 }
 
 async function handleGenerateActivity() {
