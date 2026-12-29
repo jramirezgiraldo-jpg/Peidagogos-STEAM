@@ -51,6 +51,8 @@ function ajustarModoSegunFormato(activityId) {
   if (propia) dom.modoSelect.value = "completo";
   const nota = document.getElementById("modo-nota");
   if (nota) nota.hidden = !propia;
+  // Estos formatos no llevan preguntas: no se elige cantidad ni dificultad
+  ["cantidad-select", "dificultad-select"].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = propia; });
 }
 
 function textoArmando() {
