@@ -2299,9 +2299,9 @@ const RITMOS = {
   * Ejemplo del nivel: "¿Con qué se hace una pared?" Ladrillos / Nubes / Agua.`,
   reto: `RETO (estudiantes que van más rápido). Las preguntas fáciles de una sola idea están PROHIBIDAS.
   * Cada pregunta o reto plantea una situación nueva de 2 o 3 frases y obliga a comparar, predecir qué pasaría, hallar la causa o relacionar dos ideas. Nada de "¿qué es...?" ni "¿qué usas para...?".
-  * Todas las opciones falsas son creíbles: son errores que un buen estudiante podría cometer. Ninguna absurda.
-  * Sin pistas automáticas y un punto extra por acertar al primer intento.
-  * Ejemplo del nivel: "En una fábrica se daña la portería y entra cualquiera con cualquier cosa. ¿Qué es lo primero que se afectaría?" El control de lo que sale y entra / La cantidad de luz / El color de las paredes; escribe opciones aún más cercanas entre sí que estas.`
+  * Las opciones falsas son del MISMO tipo, sobre el mismo asunto y de largo parecido a la correcta: cada una es una consecuencia o explicación que parece razonable y falla por un solo detalle. Antes de dejar una opción pregúntate: ¿se descarta sin pensar? Si es así, cámbiala. Prohibido usar colores, adornos o cosas que no tengan relación con la situación.
+  * Cada pregunta usa un contexto distinto (casa, campo, deporte, transporte, colegio, mercado), sin repetir el mismo lugar.
+  * Sin pistas automáticas y un punto extra por acertar al primer intento.`
 };
 
 function ajusteDeRitmo() {
