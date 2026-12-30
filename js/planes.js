@@ -102,7 +102,7 @@
       <h3>Planes de Peidagogos</h3>
       <div class="pei-plan-cols">
         <div class="pei-plan-col"><h4>Gratis</h4><div class="pei-plan-precio">$0</div>
-          <ul><li>Crea actividades con IA cada día</li><li>32 juegos educativos</li><li>Descarga tu actividad</li></ul></div>
+          <ul><li>Hasta 2 actividades al día</li><li>32 juegos educativos</li><li>Descarga tu actividad</li></ul></div>
         <div class="pei-plan-col pro"><h4>Plan Pro</h4>
           <div class="pei-plan-precio">$20.000 <small>COP al mes</small></div>
           ${esPro ? `<p class="pei-plan-incluye">Tu plan incluye:</p>` : ""}
@@ -110,7 +110,7 @@
             <li><b>30 actividades al día</b><span>En el plan gratis son 2.</span></li>
             <li><b>60 sugerencias de saberes previos al día</b><span>En el plan gratis son 6.</span></li>
             <li><b>Comparte con código QR y enlace</b><span>Tus estudiantes abren la actividad en el celular, sin crear cuenta.</span></li>
-            <li><b>Hasta 30 actividades compartidas a la vez</b><span>Puedes dejar de compartir una para publicar otra.</span></li>
+            <li><b>Hasta 30 enlaces abiertos al mismo tiempo</b><span>Si llegas a 30, apagas el de una actividad vieja y compartes una nueva.</span></li>
             <li><b>Sin permanencia</b><span>Cancelas desde Mercado Pago y sigues Pro hasta que termine el mes pagado.</span></li>
           </ul>
           ${esPro
