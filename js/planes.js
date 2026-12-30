@@ -109,7 +109,7 @@
           <ul class="pei-plan-detalle">
             <li><b>30 actividades al día</b><span>En el plan gratis son 2.</span></li>
             <li><b>60 sugerencias de saberes previos al día</b><span>En el plan gratis son 6.</span></li>
-            <li><b>Comparte con código QR y enlace</b><span>Tus estudiantes abren la actividad en el celular, sin crear cuenta.</span></li>
+            <li><b>Comparte con código QR y enlace</b><span>Un solo enlace sirve para todo el curso, así sean más de 50. Entran sin crear cuenta.</span></li>
             <li><b>Hasta 30 enlaces abiertos al mismo tiempo</b><span>Si llegas a 30, apagas el de una actividad vieja y compartes una nueva.</span></li>
             <li><b>Sin permanencia</b><span>Cancelas desde Mercado Pago y sigues Pro hasta que termine el mes pagado.</span></li>
           </ul>
