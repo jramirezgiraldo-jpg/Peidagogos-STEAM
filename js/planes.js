@@ -30,6 +30,14 @@
   .pei-plan-col ul{margin:8px 0 0;padding-left:18px;font-size:.88rem;line-height:1.5}
   .pei-plan-go{width:100%;margin-top:12px;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer;background:#0a2540;color:#fff;font-size:.95rem}
   .pei-plan-go:disabled{opacity:.6;cursor:default}
+  .pei-plan-card{max-width:760px}
+  @media(min-width:561px){.pei-plan-cols{grid-template-columns:1fr 1.5fr}}
+  .pei-plan-detalle{list-style:none;padding-left:0!important}
+  .pei-plan-detalle li{position:relative;padding-left:22px;margin-bottom:9px}
+  .pei-plan-detalle li::before{content:"✓";position:absolute;left:0;color:#d97706;font-weight:800}
+  .pei-plan-detalle b,.pei-plan-detalle span{display:block}
+  .pei-plan-detalle span{font-size:.8rem;color:#64748b;line-height:1.35}
+  .pei-plan-incluye{margin:6px 0 0;font-size:.82rem;font-weight:700}
   .pei-plan-nota{font-size:.78rem;color:#64748b;margin:10px 0 0;line-height:1.4}`;
 
   const pesos = n => "$" + Number(n).toLocaleString("es-CO");
@@ -97,7 +105,14 @@
           <ul><li>Crea actividades con IA cada día</li><li>32 juegos educativos</li><li>Descarga tu actividad</li></ul></div>
         <div class="pei-plan-col pro"><h4>Plan Pro</h4>
           <div class="pei-plan-precio">$20.000 <small>COP al mes</small></div>
-          <ul><li><b>QR y enlace para compartir cada actividad con tu clase</b></li><li>Muchas más actividades al día</li><li>Cancelas cuando quieras</li></ul>
+          ${esPro ? `<p class="pei-plan-incluye">Tu plan incluye:</p>` : ""}
+          <ul class="pei-plan-detalle">
+            <li><b>30 actividades al día</b><span>En el plan gratis son 2.</span></li>
+            <li><b>60 sugerencias de saberes previos al día</b><span>En el plan gratis son 6.</span></li>
+            <li><b>Comparte con código QR y enlace</b><span>Tus estudiantes abren la actividad en el celular, sin crear cuenta.</span></li>
+            <li><b>Hasta 30 actividades compartidas a la vez</b><span>Puedes dejar de compartir una para publicar otra.</span></li>
+            <li><b>Sin permanencia</b><span>Cancelas desde Mercado Pago y sigues Pro hasta que termine el mes pagado.</span></li>
+          </ul>
           ${esPro
             ? `<button class="pei-plan-go" disabled>Ya eres Pro${vence ? " · renueva cerca del " + vence : ""}</button>`
             : `<button class="pei-plan-go" id="pei-plan-go">Suscribirme al Plan Pro</button>`}
