@@ -392,6 +392,9 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || "";
 const MP_WEBHOOK_SECRET = process.env.MP_WEBHOOK_SECRET || "";
 const SITIO = process.env.SITIO_URL || "https://peidagogos.org";
 
+// Sin el secreto del webhook no se podría activar el plan: tampoco se deja pagar.
+const cobroListo = () => Boolean(MP_ACCESS_TOKEN && SUPABASE_SERVICE_KEY && MP_WEBHOOK_SECRET);
+
 async function mp(ruta, opciones = {}) {
   const r = await fetch(`${MP_URL}${ruta}`, {
     ...opciones,
@@ -418,13 +421,13 @@ app.get("/api/plan", async (req, res) => {
   });
   const filas = r.ok ? await r.json().catch(() => []) : [];
   const vence = filas[0] && filas[0].vence_el;
-  res.json({ pro: Boolean(vence && new Date(vence) > new Date()), vence_el: vence || null, precio_cop: MP_PRECIO_COP, cobro_activo: Boolean(MP_ACCESS_TOKEN && SUPABASE_SERVICE_KEY) });
+  res.json({ pro: Boolean(vence && new Date(vence) > new Date()), vence_el: vence || null, precio_cop: MP_PRECIO_COP, cobro_activo: cobroListo() });
 });
 
 app.post("/api/suscribirse", async (req, res) => {
   const token = tokenDe(req);
   if (!token) return res.status(401).json({ error: "Entra con tu cuenta para suscribirte.", codigo: "sin_sesion" });
-  if (!MP_ACCESS_TOKEN || !SUPABASE_SERVICE_KEY) return res.status(503).json({ error: "Los pagos todavía no están activos. Vuelve pronto." });
+  if (!cobroListo()) return res.status(503).json({ error: "Los pagos todavía no están activos. Vuelve pronto." });
   const u = await usuarioDe(token);
   if (!u || !u.email) return res.status(401).json({ error: "Tu sesión terminó. Vuelve a entrar con tu cuenta.", codigo: "sin_sesion" });
   const r = await mp("/preapproval", {
