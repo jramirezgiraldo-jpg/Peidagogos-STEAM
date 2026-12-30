@@ -219,6 +219,9 @@ body.pei-sin-registro .pei-aviso-preparando { display: block; }
 .pei-ancho { width: 100%; }
 .pei-pie { margin-top: 16px; font-size: 14px; text-align: center; color: var(--slate-600); line-height: 1.8; }
 .pei-pie.hidden { display: none; }
+.pei-autoriza label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--slate-600); margin-bottom: 4px; }
+.pei-autoriza input { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.pei-autoriza.hidden { display: none; }
 
 @media (max-width: 820px) {
   .pei-hero { grid-template-columns: 1fr; gap: 32px; padding-top: 20px; }

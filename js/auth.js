@@ -98,6 +98,9 @@
     modal.dataset.modo = modo;
     const inicio = modo === "inicio";
     $("pei-proveedores").classList.toggle("hidden", !inicio);
+    // La autorización de datos (Ley 1581) se pide donde se puede crear una cuenta.
+    $("pei-autoriza").classList.toggle("hidden", !inicio && modo !== "registro");
+    $("pei-autoriza-aviso").textContent = "";
     $("pei-correo-form").classList.toggle("hidden", inicio);
     if (inicio) {
       $("pei-modal-titulo").textContent = "Entra a Peidagogos";
@@ -130,9 +133,16 @@
     el.className = "pei-mensaje" + (tipo ? " " + tipo : "");
   }
 
+  function autorizado() {
+    const ok = $("pei-autoriza-casilla").checked;
+    $("pei-autoriza-aviso").textContent = ok ? "" : "Marca la casilla de autorización de datos para continuar.";
+    return ok;
+  }
+
   async function enviar(e) {
     e.preventDefault();
     const modo = $("pei-modal").dataset.modo;
+    if (modo === "registro" && !autorizado()) return;
     const correo = $("pei-correo").value.trim();
     const clave = $("pei-clave").value;
     const nombre = $("pei-nombre").value.trim();
@@ -141,7 +151,7 @@
     mensaje("Un momento...");
     try {
       if (modo === "registro") {
-        const d = await pedir("signup", { email: correo, password: clave, data: { nombre } });
+        const d = await pedir("signup", { email: correo, password: clave, data: { nombre, autorizo_datos: new Date().toISOString() } });
         const s = aSesion(d);
         if (s) {
           guardar(s); pintar(); cerrarModal();
@@ -218,7 +228,7 @@
 
   function conectarBotones() {
     document.querySelectorAll("[data-pei-proveedor]").forEach(b =>
-      b.addEventListener("click", () => entrarCon(b.dataset.peiProveedor)));
+      b.addEventListener("click", () => { if (autorizado()) entrarCon(b.dataset.peiProveedor); }));
     document.querySelectorAll("[data-pei-abrir]").forEach(b =>
       b.addEventListener("click", () => abrirModal(b.dataset.peiAbrir)));
     $("pei-form").addEventListener("submit", enviar);
