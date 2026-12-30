@@ -435,7 +435,7 @@ app.post("/api/suscribirse", async (req, res) => {
     body: JSON.stringify({
       reason: "Peidagogos Plan Pro (mensual)",
       external_reference: u.id,
-      payer_email: u.email,
+      payer_email: process.env.MP_PAYER_EMAIL_PRUEBA || u.email, // solo para pruebas: borrar la variable al cobrar de verdad
       back_url: `${SITIO}/?pago=ok`,
       status: "pending",
       auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: MP_PRECIO_COP, currency_id: "COP" }
