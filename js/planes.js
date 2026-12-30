@@ -8,8 +8,13 @@
   let plan = null; // { pro, vence_el, precio_cop, cobro_activo }
 
   const css = `
-  #pei-plan-btn{border:0;border-radius:999px;background:#f59e0b;color:#fff;font-weight:800;font-size:.78rem;padding:6px 12px;cursor:pointer}
-  #pei-plan-btn.es-pro{background:#68b92e}
+  #pei-plan-btn{border:0;border-radius:999px;background:linear-gradient(135deg,#fbbf24,#f97316);color:#0a2540;font-weight:800;font-size:.9rem;padding:9px 18px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(249,115,22,.45);transition:transform .15s}
+  #pei-plan-btn::before{content:"★ "}
+  #pei-plan-btn:hover{transform:translateY(-1px) scale(1.04)}
+  #pei-plan-btn:not(.es-pro){animation:pei-brillo 2.2s ease-out infinite}
+  @keyframes pei-brillo{0%{box-shadow:0 0 0 0 rgba(249,115,22,.65)}70%,100%{box-shadow:0 0 0 10px rgba(249,115,22,0)}}
+  @media(prefers-reduced-motion:reduce){#pei-plan-btn:not(.es-pro){animation:none}}
+  #pei-plan-btn.es-pro{background:#68b92e;color:#fff;box-shadow:none}
   #pei-plan-modal{position:fixed;inset:0;background:rgba(10,37,64,.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
   #pei-plan-modal[hidden]{display:none}
   .pei-plan-card{background:#fff;color:#0a2540;border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:24px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3)}
@@ -30,9 +35,6 @@
   const pesos = n => "$" + Number(n).toLocaleString("es-CO");
 
   function crear() {
-    const st = document.createElement("style");
-    st.textContent = css;
-    document.head.appendChild(st);
     modal = document.createElement("div");
     modal.id = "pei-plan-modal";
     modal.hidden = true;
@@ -128,6 +130,9 @@
   function iniciar() {
     const chip = $("pei-usuario");
     if (!chip || $("pei-plan-btn")) return;
+    const st = document.createElement("style");
+    st.textContent = css;
+    document.head.appendChild(st);
     const b = document.createElement("button");
     b.id = "pei-plan-btn";
     b.type = "button";
